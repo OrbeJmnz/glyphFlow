@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* El sitio no resetea `box-sizing`: sin esto el relleno de la franja se suma a su ancho. */
+:host,
+:host * {
+  box-sizing: border-box;
+}
+
+/*
+ * ───────── Piel y color, a la vista bajo el bot ─────────
+ * Antes vivían en el panel de ajustes (cerrado, detrás de un botón de solo icono). Van con el lenguaje del escenario —cristal blanco
+ * translúcido, como los botones de la barra— y no con los tokens claros del panel, que están pensados para fondo de página.
+ */
+
+.bt-estilo {
+  display: grid;
+  /* Centrada, del ancho de su fila más larga y nunca más que el escenario (`width: max-content` no recorta en un grid: el % es cíclico). */
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.25rem 1.25rem 0.875rem;
+}
+
+.bt-eleccion {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* `line-height` = el alto de la primera fila de controles: si los chips se parten en dos líneas, el rótulo se queda con la primera. */
+.bt-eleccion-tit {
+  flex: none;
+  min-width: 2.5rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 2.25rem;
+  color: rgb(236 232 255 / 0.78);
+}
+
+.bt-pieles,
+.bt-paletas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.bt-paletas {
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+}
+
+.bt-piel {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: #ece8ff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.bt-piel:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.bt-piel[aria-pressed='true'] {
+  border-color: transparent;
+  background: #dfe6ff;
+  color: #2a45c4;
+  box-shadow: 0 4px 12px -4px rgb(10 8 40 / 0.55);
+}
+
+/* Un círculo con el degradado real de la paleta (luz → medio → sombra): el mismo volumen que el cuerpo del bot. */
+.bt-tono {
+  --alto: 1.75rem;
+  display: grid;
+  place-items: center;
+  width: var(--alto);
+  height: var(--alto);
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, var(--luz), var(--medio) 58%, var(--sombra));
+  color: #ece8ff;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
+}
+
+/* «Original»: no es un color, es volver al de la forma. Trazo discontinuo y la flecha de deshacer, no un círculo más. */
+.bt-tono-original {
+  border-style: dashed;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.bt-tono:hover:not(:disabled) {
+  transform: scale(1.12);
+}
+
+/* El elegido: anillo con hueco (el hueco es el fondo del escenario) y un poco más grande; no depende del tono del círculo. */
+.bt-tono[aria-pressed='true'] {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 2px #1b1b43,
+    0 0 0 4px #fff;
+}
+
+.bt-piel:focus-visible,
+.bt-tono:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Elegido y con foco a la vez: el contorno sale de fuera del anillo, si no se confunden. */
+.bt-tono[aria-pressed='true']:focus-visible {
+  outline-offset: 6px;
+}
+
+/* En Silueta todo el bot es de un solo color: piel y color no cambian nada, y un control que no responde parece roto. */
+.bt-piel:disabled,
+.bt-tono:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .bt-eleccion-tit {
+    line-height: 2.75rem;
+  }
+
+  .bt-piel {
+    min-height: 2.75rem;
+  }
+
+  .bt-tono {
+    --alto: 2.25rem;
+  }
+}
+
+/* Los anillos son `box-shadow`, que el modo de alto contraste borra: ahí el elegido se marca con un contorno del sistema. */
+@media (forced-colors: active) {
+  .bt-tono[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 30rem) {
+  .bt-estilo {
+    padding: 0.25rem 0.75rem 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-piel,
+  .bt-tono {
+    transition: none;
+  }
+
+  .bt-tono:hover:not(:disabled),
+  .bt-tono[aria-pressed='true'] {
+    transform: none;
+  }
+}

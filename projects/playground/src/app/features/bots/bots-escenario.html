@@ -4,7 +4,7 @@
   <div class="bt-escena" #escena>
     <div class="bt-barra">
       <div class="bt-capsula">
-        <span class="bt-capsula-mini"><app-bot-miniatura [forma]="e.forma()" [piel]="e.piel()" [tamano]="36" /></span>
+        <span class="bt-capsula-mini"><app-bot-miniatura [forma]="e.forma()" [piel]="e.piel()" [paleta]="e.paleta()" [tamano]="36" /></span>
         <select class="bt-capsula-sel" [attr.aria-label]="'bots.escenario.forma' | transloco" [value]="e.forma()" (change)="e.elegirForma($any(valor($event)))">
           @for (f of formas; track f) {
             <option [value]="f" [selected]="f === e.forma()">{{ 'bots.formas.' + f | transloco }}</option>
@@ -16,13 +16,14 @@
       <div class="bt-acciones">
         <button
           type="button"
-          class="bt-accion"
+          class="bt-accion bt-accion-texto"
           aria-controls="bt-ajustes"
           [attr.aria-expanded]="ajustes()"
           [attr.aria-label]="'bots.escenario.ajustes' | transloco"
           (click)="ajustes.set(!ajustes())"
         >
           <gf-icon [iconDef]="iconoAjustes" [size]="18" />
+          <span class="bt-accion-txt">{{ 'bots.escenario.ajustesCorto' | transloco }}</span>
         </button>
         <button
           type="button"
@@ -41,16 +42,6 @@
 
     @if (ajustes()) {
       <div id="bt-ajustes" class="bt-ajustes" role="group" [attr.aria-label]="'bots.escenario.ajustes' | transloco">
-        @if (e.pieles().length) {
-          <app-grupo [titulo]="'bots.escenario.piel' | transloco">
-            @for (p of e.pieles(); track p) {
-              <button type="button" app-chip variante="contorno" [activo]="e.piel() === p" [attr.aria-pressed]="e.piel() === p" (click)="e.piel.set(p)">
-                {{ 'bots.pieles.' + p | transloco }}
-              </button>
-            }
-          </app-grupo>
-        }
-
         <app-grupo [titulo]="'bots.escenario.vista' | transloco">
           <button type="button" app-chip variante="contorno" [activo]="e.vista() === 'color'" [attr.aria-pressed]="e.vista() === 'color'" (click)="e.vista.set('color')">
             {{ 'bots.escenario.color' | transloco }}
@@ -97,6 +88,7 @@
         #bot
         [shape]="e.shape()"
         [skin]="e.piel()"
+        [palette]="e.paletaBot()"
         [state]="e.estado()"
         [extras]="extras"
         [gestures]="gestos"
@@ -105,6 +97,8 @@
         [label]="'bots.escenario.bot' | transloco: { forma: ('bots.formas.' + e.forma() | transloco) }"
       />
     </div>
+
+    <app-bots-estilo />
 
     <div class="bt-player">
       <button

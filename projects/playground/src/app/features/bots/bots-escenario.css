@@ -34,8 +34,10 @@
   position: relative;
   container-type: inline-size;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  min-height: 27rem;
+  /* La columna no puede crecer más que el escenario: sin esto, una fila con contenido ancho (la de pieles) ensancha TODAS y la barra se desborda. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 34rem;
   height: 100%;
   border-radius: var(--bt-radio-panel);
   overflow: clip;
@@ -159,6 +161,34 @@
 .bt-accion[aria-expanded='true'],
 .bt-accion[aria-pressed='true'] {
   background: rgb(255 255 255 / 0.18);
+}
+
+/*
+ * El engrane lleva su nombre a la vista: como icono suelto, quien no lo abría no sabía que había más controles. Solo cuando hay sitio:
+ * la barra (cápsula + tres acciones) necesita ~30rem y el escenario puede ser más angosto que eso aunque la ventana sea ancha (tres
+ * columnas), por eso es una container query sobre el escenario y no un @media. Sin sitio vuelve a ser un icono; su nombre accesible
+ * sigue en `aria-label` y es el mismo en los dos casos.
+ */
+.bt-accion-txt {
+  display: none;
+}
+
+@container (min-width: 31rem) {
+  .bt-accion-texto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: auto;
+    padding: 0 0.875rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+
+  .bt-accion-txt {
+    display: inline;
+  }
 }
 
 /* ───────── El bot y su suelo ───────── */
@@ -406,6 +436,11 @@
 }
 
 @media (max-width: 30rem) {
+  /* Más alto: la franja de piel y color se parte en más líneas y el bot necesita su mismo sitio. */
+  .bt-escena {
+    min-height: 38rem;
+  }
+
   .bt-barra {
     padding: 0.75rem 0.75rem 0;
   }

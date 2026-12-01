@@ -5,6 +5,8 @@ import type { EstadoBot, FormaId } from './bots-datos';
 export interface ConfigBot {
   forma: FormaId;
   piel: string;
+  /** El id de la paleta elegida (`coral`…). Vacío o ausente = la de la forma: no se escribe, porque `auto` ya es el valor por defecto. */
+  paleta?: string;
   /** Cuánto se mueven los gestos (1 = como están escritos). Solo se escribe en el código si es distinta de 1. */
   intensidad?: number;
   /** Un gesto elegido (`frontFlip`…) o `null` si todavía no ha pulsado ninguno. */
@@ -50,6 +52,7 @@ export function codigoBot(c: ConfigBot): { fragmento: string; completo: string }
   const atributos = [
     `[shape]="shape"`,
     ...(c.piel && c.forma !== 'robot' ? [`skin="${c.piel}"`] : []),
+    ...(c.paleta ? [`palette="${c.paleta}"`] : []),
     ...(rutinas ? [`state="${c.estado}"`, `[extras]="extras"`] : []),
     ...(gestos.length ? [`[gestures]="gestures"`] : []),
     ...(c.agente ? [`[onAgentEvent]="reacciones"`] : []),

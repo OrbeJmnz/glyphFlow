@@ -24,6 +24,38 @@ export const PIELES: Record<FormaId, readonly string[]> = {
   robot: [],
 };
 
+/** Los ids de `GfBotPaletteId` que se ofrecen como color. `bots.spec.ts` los ancla contra `PALETTES` de la librería: ni uno de más ni uno de menos. */
+export type PaletaId = 'coral' | 'tangerine' | 'amber' | 'caramel' | 'mint' | 'aqua' | 'sky' | 'lavender' | 'steel' | 'mist';
+
+/**
+ * `[luz, medio, sombra]` de cada paleta: lo que pinta el círculo del selector. La librería no exporta `PALETTES` (son datos de su
+ * bundle y un consumidor que no los usa no los paga), así que se copian aquí y el spec los compara. El orden es el del selector: del
+ * cálido al frío y, al final, los neutros.
+ */
+export const PALETAS: Readonly<Record<PaletaId, readonly [string, string, string]>> = {
+  coral: ['#FFC0A8', '#F2542D', '#8C220C'],
+  tangerine: ['#FFD9AD', '#FF8A3D', '#9C3A07'],
+  amber: ['#FFE3A3', '#F5A524', '#8A4F00'],
+  caramel: ['#F8CF98', '#D9784A', '#8A3A22'],
+  mint: ['#B8F7DD', '#1FBF8F', '#08594A'],
+  aqua: ['#C2FBFF', '#1FC3E6', '#0A557A'],
+  sky: ['#C4E4FF', '#3E8BFF', '#13398F'],
+  lavender: ['#D6CBFF', '#7C5CFF', '#33228F'],
+  steel: ['#FBFAFF', '#D9D5E8', '#8C86A6'],
+  mist: ['#FFFFFF', '#DAD7EC', '#8581A6'],
+};
+
+export const PALETA_IDS = Object.keys(PALETAS) as readonly PaletaId[];
+
+/**
+ * Las formas donde `palette` SE VE. Medido el 2026-10-22 sobre el motor real (3.3.1): se rasteriza el bot con y sin Coral y se compara el
+ * color medio. El robot cambia 115 (en una escala de 0 a 441); fantasma, gato, pulpo, tofu y mochi cambian 0–6 en las 27 combinaciones
+ * con sus pieles (el ruido de la propia animación es 0–6), salvo pulpo Crystalline (25). Ahí el color lo trae la piel, que ya es un
+ * control a la vista; ofrecer círculos que no cambian nada parecería un fallo. `material` tampoco los tiñe: 0–7 en fantasma, gato y mochi.
+ * Si una versión nueva de la librería hace que la paleta cambie más formas, se amplía aquí.
+ */
+export const FORMAS_CON_PALETA: readonly FormaId[] = ['robot'];
+
 export type GrupoGestos = 'saltos' | 'movimiento' | 'gel' | 'formas' | 'suelo';
 
 export const GRUPOS: readonly GrupoGestos[] = ['saltos', 'movimiento', 'gel', 'formas', 'suelo'];

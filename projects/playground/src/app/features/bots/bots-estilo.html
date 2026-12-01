@@ -1,0 +1,48 @@
+<!-- Piel y color a la vista: antes vivían dentro del panel de ajustes, cerrado y detrás de un botón de solo icono. -->
+<div class="bt-estilo">
+  @if (e.pieles().length) {
+    <div class="bt-eleccion" role="group" aria-labelledby="bt-t-piel">
+      <span id="bt-t-piel" class="bt-eleccion-tit">{{ 'bots.escenario.piel' | transloco }}</span>
+      <div class="bt-pieles">
+        @for (p of e.pieles(); track p) {
+          <button type="button" class="bt-piel" [disabled]="e.vista() === 'silueta'" [attr.aria-pressed]="e.piel() === p" (click)="e.piel.set(p)">
+            {{ 'bots.pieles.' + p | transloco }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <!-- El color solo donde `palette` se ve (el robot): en las demás formas el color lo da la piel, la fila de arriba. -->
+  @if (e.admitePaleta()) {
+    <div class="bt-eleccion" role="group" aria-labelledby="bt-t-paleta">
+      <span id="bt-t-paleta" class="bt-eleccion-tit">{{ 'bots.escenario.paleta' | transloco }}</span>
+      <div class="bt-paletas">
+        <button
+          type="button"
+          class="bt-tono bt-tono-original"
+          [disabled]="e.vista() === 'silueta'"
+          [attr.aria-pressed]="!e.paleta()"
+          [attr.aria-label]="'bots.escenario.paletaOriginal' | transloco"
+          [attr.title]="'bots.escenario.paletaOriginal' | transloco"
+          (click)="e.paletaElegida.set('')"
+        >
+          <gf-icon [iconDef]="iconoOriginal" [size]="14" />
+        </button>
+        @for (id of paletaIds; track id) {
+          <button
+            type="button"
+            class="bt-tono"
+            [disabled]="e.vista() === 'silueta'"
+            [attr.aria-pressed]="e.paleta() === id"
+            [attr.aria-label]="'bots.paletas.' + id | transloco"
+            [attr.title]="'bots.paletas.' + id | transloco"
+            [style.--luz]="paletas[id][0]"
+            [style.--medio]="paletas[id][1]"
+            [style.--sombra]="paletas[id][2]"
+            (click)="e.paletaElegida.set(id)"
+          ></button>
+        }
+      </div>
+    </div>
+  }
+</div>

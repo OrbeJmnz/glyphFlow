@@ -28,7 +28,7 @@
       <li>
         <button type="button" class="bt-tarjeta" [attr.aria-pressed]="e.gesto() === null" (click)="e.reposo()">
           <span class="bt-vista">
-            <app-bot-miniatura [forma]="e.forma()" [piel]="e.piel()" [tamano]="136" />
+            <app-bot-miniatura [forma]="e.forma()" [piel]="e.piel()" [paleta]="e.paleta()" [tamano]="136" />
             <span class="bt-play" aria-hidden="true"><gf-icon [iconDef]="iconoPlay" [size]="14" /></span>
           </span>
           <span class="bt-nombre">{{ 'bots.galeria.idle.nombre' | transloco }}</span>
@@ -49,7 +49,7 @@
         >
           <span class="bt-vista">
             @defer (on viewport) {
-              <app-bot-miniatura [clave]="g.id" [forma]="e.forma()" [piel]="e.piel()" [tamano]="136" />
+              <app-bot-miniatura [clave]="g.id" [forma]="e.forma()" [piel]="e.piel()" [paleta]="e.paleta()" [tamano]="136" />
             } @placeholder {
               <span class="bt-hueco"></span>
             }

@@ -50,6 +50,7 @@ export class Bots {
     codigoBot({
       forma: this.e.forma(),
       piel: this.e.piel(),
+      paleta: this.e.paleta(),
       gesto: this.e.ultimoGesto(),
       intensidad: this.e.intensidad(),
       sigue: this.e.sigue(),

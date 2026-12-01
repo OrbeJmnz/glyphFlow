@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
+// Solo en test: `PALETTES` no es API pública de la librería (ver el ancla de abajo), así que no hay otra forma de compararlo.
+import { PALETTES } from '../../../../../glyphflow/bots/src/data/palettes';
 import { codigoBot, type ConfigBot } from './bots-codigo';
-import { cssDeGesto, duracionesA, esperaVida, EXPRESIONES, FORMAS, GESTOS, GESTOS_SUELTOS, GRUPOS, gestoSuelto, PIELES, VELOCIDADES } from './bots-datos';
+import {
+  cssDeGesto,
+  duracionesA,
+  esperaVida,
+  EXPRESIONES,
+  FORMAS,
+  FORMAS_CON_PALETA,
+  GESTOS,
+  GESTOS_SUELTOS,
+  GRUPOS,
+  gestoSuelto,
+  PALETA_IDS,
+  PALETAS,
+  PIELES,
+  VELOCIDADES,
+} from './bots-datos';
+import { BotsEstado } from './bots-estado';
 
 describe('datos de /bots', () => {
   it('son 20 gestos, sin repetir, y cada uno cae en un grupo que existe', () => {
@@ -14,6 +32,50 @@ describe('datos de /bots', () => {
     for (const f of FORMAS) expect(PIELES[f]).toBeDefined();
     expect(PIELES.robot.length).toBe(0);
     for (const f of FORMAS.filter((x) => x !== 'robot')) expect(PIELES[f].length).toBeGreaterThan(2);
+  });
+
+  /*
+   * La librería no exporta `PALETTES` (son datos de su bundle: quien no los usa no los paga), así que el selector lleva su copia. Este es
+   * el ancla: si la librería añade, quita o retoca una paleta y nadie toca la copia, el círculo dejaría de parecerse al bot — y compila
+   * igual, sin avisar.
+   */
+  it('las paletas del selector son EXACTAMENTE las de la librería, con los mismos tonos', () => {
+    expect([...PALETA_IDS].sort()).toEqual(Object.keys(PALETTES).sort());
+    for (const id of PALETA_IDS) expect(PALETAS[id]).toEqual(PALETTES[id]);
+  });
+
+  it('las formas con paleta existen, y la forma sin piel (el robot) es una de ellas: su color no tiene otro control', () => {
+    for (const f of FORMAS_CON_PALETA) expect(FORMAS).toContain(f);
+    expect(FORMAS_CON_PALETA).toContain('robot');
+  });
+});
+
+describe('BotsEstado: el color', () => {
+  it('arranca en el original (`auto`) y solo la forma donde la paleta se ve la admite', () => {
+    const e = new BotsEstado();
+    expect(e.paleta()).toBe('');
+    expect(e.paletaBot()).toBe('auto');
+    expect(e.admitePaleta()).toBe(false); // el fantasma: ahí manda la piel
+    e.elegirForma('robot');
+    expect(e.admitePaleta()).toBe(true);
+  });
+
+  /*
+   * Medido sobre el motor real: fuera del robot la paleta no cambia el color visible (ver `FORMAS_CON_PALETA`). Si el color elegido en el
+   * robot siguiera aplicándose al pasar al gato, el código de ejemplo escribiría `palette="coral"` para un bot que no lo muestra.
+   */
+  it('el color elegido en el robot no se aplica al pasar a otra forma, pero se recuerda al volver', () => {
+    const e = new BotsEstado();
+    e.elegirForma('robot');
+    e.paletaElegida.set('coral');
+    expect(e.paleta()).toBe('coral');
+    expect(e.paletaBot()).toBe('coral');
+    e.elegirForma('cat');
+    expect(e.paleta()).toBe('');
+    expect(e.paletaBot()).toBe('auto');
+    expect(e.piel()).toBe(PIELES.cat[0]);
+    e.elegirForma('robot');
+    expect(e.paleta()).toBe('coral');
   });
 });
 
@@ -66,6 +128,18 @@ describe('codigoBot (el snippet que reproduce lo que se ve)', () => {
   it('el robot no lleva piel; el mochi usa su propia forma', () => {
     expect(codigoBot({ ...base, forma: 'robot', piel: '' }).fragmento).not.toContain('skin=');
     expect(codigoBot({ ...base, forma: 'mochi', piel: 'neu' }).completo).toContain('mochiShape');
+  });
+
+  it('el color elegido se escribe como `palette`; sin color no se escribe (`auto` ya es el valor por defecto)', () => {
+    expect(codigoBot({ ...base, paleta: 'coral' }).fragmento).toContain('<gf-bot [shape]="shape" skin="g1" palette="coral" />');
+    expect(codigoBot({ ...base, paleta: '' }).fragmento).not.toContain('palette');
+    expect(codigoBot(base).fragmento).not.toContain('palette');
+  });
+
+  it('el robot no lleva piel pero el color sí se escribe', () => {
+    const { fragmento } = codigoBot({ ...base, forma: 'robot', piel: '', paleta: 'mint' });
+    expect(fragmento).not.toContain('skin=');
+    expect(fragmento).toContain('palette="mint"');
   });
 
   it('en la clase completa usa la señal viewChild, no `bot` a secas', () => {

@@ -16,6 +16,9 @@
     "toca": "Touch and drag",
     "sinMovimiento": "Motion is off. Turn it on in the header to play the gestures.",
     "ajustes": "Bot settings",
+    "ajustesCorto": "Settings",
+    "paleta": "Color",
+    "paletaOriginal": "Original color",
     "pantalla": "Full screen",
     "capturar": "Save an image of the bot",
     "capturaFallo": "The browser could not save the image.",
@@ -186,6 +189,18 @@
     "line": "Line",
     "gel": "Gel",
     "pastel": "Pastel"
+  },
+  "paletas": {
+    "coral": "Coral",
+    "tangerine": "Tangerine",
+    "amber": "Amber",
+    "caramel": "Caramel",
+    "mint": "Mint",
+    "aqua": "Aqua",
+    "sky": "Sky",
+    "lavender": "Lavender",
+    "steel": "Steel",
+    "mist": "Mist"
   },
   "lista": {
     "descripcion": "Explore animated characters ready to use or customize."

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { GfBotComponent, type GfBotMouthKind, type GfKawaiiId } from 'glyphflow/bots';
 import { physicalGestures } from 'glyphflow/bots/gestures';
 import { hayMovimiento } from '../../core/movimiento';
-import { PIELES, type FormaId } from './bots-datos';
+import { PIELES, type FormaId, type PaletaId } from './bots-datos';
 import { SHAPES } from './bots-formas';
 
 /**
@@ -20,6 +20,7 @@ import { SHAPES } from './bots-formas';
     <gf-bot
       [shape]="shape()"
       [skin]="pielEfectiva()"
+      [palette]="paleta() || 'auto'"
       [size]="tamano()"
       [gestures]="gestos"
       [hoverOnly]="soloHover()"
@@ -39,6 +40,8 @@ export class BotMiniatura {
   readonly forma = input.required<FormaId>();
   /** Sin piel se usa la primera de la forma (la que se ve al elegirla). */
   readonly piel = input<string | null>(null);
+  /** El color elegido en el escenario; sin él (o `''`) la miniatura lleva el original de su forma, que es lo que quiere la lista lateral. */
+  readonly paleta = input<PaletaId | ''>('');
   readonly tamano = input(72);
   readonly soloHover = input(true);
   /** Una cara kawaii fija (ver `ExpresionInfo`). Con el robot no hace nada: ahí manda `boca`. */

@@ -8,6 +8,7 @@ import { Chip } from '../../shared/ui/chip';
 import { Grupo } from '../../shared/ui/grupo';
 import { BotMiniatura } from './bot-miniatura';
 import { BotsEstado } from './bots-estado';
+import { BotsEstilo } from './bots-estilo';
 import { ESTADOS, FORMAS, VELOCIDADES } from './bots-datos';
 
 /**
@@ -20,7 +21,7 @@ import { ESTADOS, FORMAS, VELOCIDADES } from './bots-datos';
  */
 @Component({
   selector: 'app-bots-escenario',
-  imports: [GfBotComponent, GfIconComponent, BotMiniatura, Chip, Grupo, TranslocoPipe],
+  imports: [GfBotComponent, GfIconComponent, BotMiniatura, BotsEstilo, Chip, Grupo, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bots-escenario.html',
   styleUrl: './bots-escenario.css',

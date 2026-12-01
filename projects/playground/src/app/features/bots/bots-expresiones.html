@@ -10,7 +10,7 @@
         <button type="button" class="bt-exp" [attr.aria-pressed]="activa() === x.id" (click)="e.expresar(x.id)">
           <span class="bt-exp-vista">
             @defer (on viewport) {
-              <app-bot-miniatura [forma]="e.forma()" [piel]="e.piel()" [tamano]="128" [soloHover]="false" [cara]="x.cara" [boca]="boca(x.boca)" />
+              <app-bot-miniatura [forma]="e.forma()" [piel]="e.piel()" [paleta]="e.paleta()" [tamano]="128" [soloHover]="false" [cara]="x.cara" [boca]="boca(x.boca)" />
             } @placeholder {
               <span class="bt-hueco"></span>
             }

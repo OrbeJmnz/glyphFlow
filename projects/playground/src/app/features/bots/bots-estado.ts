@@ -2,7 +2,7 @@ import { Injectable, OnDestroy, computed, signal } from '@angular/core';
 import type { GfBotApi } from 'glyphflow/bots';
 import { elegirVelocidad, velocidadGlobal } from '../../core/duration-scale';
 import { hayMovimiento } from '../../core/movimiento';
-import { PIELES, duracionesA, type EstadoBot, type ExpresionId, type FormaId } from './bots-datos';
+import { FORMAS_CON_PALETA, PIELES, duracionesA, type EstadoBot, type ExpresionId, type FormaId, type PaletaId } from './bots-datos';
 import { SHAPES } from './bots-formas';
 
 export type Vista = 'color' | 'silueta';
@@ -25,6 +25,8 @@ export class BotsEstado implements OnDestroy {
   readonly movimiento = hayMovimiento;
   readonly forma = signal<FormaId>('ghost');
   readonly piel = signal<string>(PIELES.ghost[0]);
+  /** El color que el visitante tocó, o `''` = el original de la forma. A diferencia de la piel NO se reinicia al cambiar de forma: volver al robot lo encuentra como lo dejó. */
+  readonly paletaElegida = signal<PaletaId | ''>('');
   readonly estado = signal<EstadoBot>('idle');
   readonly vista = signal<Vista>('color');
   readonly sigue = signal(true);
@@ -46,6 +48,12 @@ export class BotsEstado implements OnDestroy {
 
   readonly shape = computed(() => SHAPES[this.forma()]);
   readonly pieles = computed(() => PIELES[this.forma()]);
+  /** ¿Esta forma deja elegir color? Solo donde `palette` SE VE (ver `FORMAS_CON_PALETA`): un círculo que no cambia nada parece roto. */
+  readonly admitePaleta = computed(() => FORMAS_CON_PALETA.includes(this.forma()));
+  /** El color que de verdad se aplica: el elegido, y solo en las formas donde se ve. Es lo que leen el bot, las miniaturas y el código de ejemplo. */
+  readonly paleta = computed<PaletaId | ''>(() => (this.admitePaleta() ? this.paletaElegida() : ''));
+  /** Lo que recibe el `palette` de `<gf-bot>`: `auto` es «la paleta de la forma». */
+  readonly paletaBot = computed(() => this.paleta() || 'auto');
   /** Las variables `--gf-bot-<id>-duration` de la velocidad elegida, para el contenedor de toda la página. */
   readonly duraciones = computed(() => duracionesA(this.velocidad()));
 

@@ -16,6 +16,9 @@
     "toca": "Tocar y arrastrar",
     "sinMovimiento": "El movimiento está apagado. Enciéndelo en la cabecera para jugar con los gestos.",
     "ajustes": "Ajustes del bot",
+    "ajustesCorto": "Ajustes",
+    "paleta": "Color",
+    "paletaOriginal": "Color original",
     "pantalla": "Pantalla completa",
     "capturar": "Guardar una imagen del bot",
     "capturaFallo": "El navegador no pudo guardar la imagen.",
@@ -186,6 +189,18 @@
     "line": "Línea",
     "gel": "Gel",
     "pastel": "Pastel"
+  },
+  "paletas": {
+    "coral": "Coral",
+    "tangerine": "Mandarina",
+    "amber": "Ámbar",
+    "caramel": "Caramelo",
+    "mint": "Menta",
+    "aqua": "Agua",
+    "sky": "Cielo",
+    "lavender": "Lavanda",
+    "steel": "Acero",
+    "mist": "Niebla"
   },
   "lista": {
     "descripcion": "Explora personajes animados listos para usar o personalizar."
