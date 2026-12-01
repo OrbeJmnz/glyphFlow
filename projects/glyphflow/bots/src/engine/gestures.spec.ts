@@ -38,7 +38,7 @@ function bot(): { ctx: BotContext; acts: number[]; cues: GfBotCue[] } {
 /** Lo que cada gesto le avisa a la máquina de estados que va a durar (ms) a velocidad normal. */
 const DURACION: Record<string, number> = {
   hop: 720, doubleHop: 1300, somersault: 1250, cartwheel: 1150, sideHop: 1200, turn: 1150, shakeNo: 1300,
-  nodYes: 1200, wink: 800, surprise: 1100, dance: 2400, dizzy: 2100, angry: 2300, sad: 2800, sick: 2800,
+  nodYes: 1200, wink: 800, surprise: 1100, dance: 2400, dizzy: 2100, angry: 2300, sad: 3700, sick: 2800,
   disgust: 2100, fear: 2400, bored: 2800, lookAround: 1400,
 };
 /** Los que no se alargan con movimiento reducido (el guiño dura lo mismo). */
@@ -113,12 +113,12 @@ describe('glyphflow/bots · gestos', () => {
     expect(ctx.el.z.querySelectorAll('.puff').length).toBeGreaterThan(0);
   });
 
-  it('la tristeza deja caer tres lágrimas con retraso', () => {
+  it('la tristeza deja caer cinco lágrimas con retraso (exagerado: tres antes)', () => {
     const { ctx } = bot();
     const calls = stubAnimations();
     G.sad(ctx);
     const lagrimas = calls.filter((c) => ctx.fe.tears.includes(c.node as SVGElement));
-    expect(lagrimas.map((c) => c.options.delay)).toEqual([2800 * 0.3, 2800 * 0.5, 2800 * 0.66]);
+    expect(lagrimas.map((c) => c.options.delay)).toEqual([0.22, 0.34, 0.46, 0.58, 0.7].map((t) => 3700 * t));
   });
 
   it('el mareo gira la luz principal alrededor del cuerpo', () => {

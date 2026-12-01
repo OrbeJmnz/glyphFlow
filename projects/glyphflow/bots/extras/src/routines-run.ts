@@ -1,99 +1,13 @@
 import { gfBotKit as kit, type GfBotInternalContext as BotContext } from 'glyphflow/bots';
 import type { GfBotSleepRoutine, GfBotWorkRoutine } from 'glyphflow/bots';
+import { list, sparks, tapping } from './work-scenes';
 
 /** Las seis rutinas de trabajo y las nueve de sueño. */
 export const RUN: Record<Exclude<GfBotWorkRoutine, 'thinking' | 'analyzing' | 'loading'> | GfBotSleepRoutine, (ctx: BotContext) => void> = {
-    typing(ctx: BotContext) {   // escribe en una hoja flotante: las líneas avanzan tecla por tecla, los ojos leen y hacen "retorno de carro"
-      kit.internal.breathe(ctx, [{ transform:kit.S(1) }, { transform:kit.S(1.012,.988) }], 900);
-      kit.internal.setPose(ctx, { yaw:.34, pitch:.06 }); kit.internal.squint(ctx, .8);
-      const x0 = 164, y0 = 30, W = [32, 27, 18];
-      const doc = kit.internal.mk(ctx, 'g', { class:'plan' });
-      doc.innerHTML = `<rect class="plan-card" x="${x0}" y="${y0}" width="46" height="54" rx="7"/><rect class="doc-title" x="${x0 + 7}" y="${y0 + 8}" width="20" height="4" rx="2"/>` +
-        W.map((w, i) => `<rect class="doc-line" x="${x0 + 7}" y="${y0 + 20 + i * 9}" width="${w}" height="3" rx="1.5" style="transform-origin:${x0 + 7}px ${y0 + 21.5 + i * 9}px;transform:scaleX(0)"/>`).join('') +
-        `<rect class="caret" x="${x0 + 7}" y="${y0 + 18}" width="1.6" height="7" rx=".8"/>`;
-      kit.internal.popIn(ctx, doc, x0 + 23, y0 + 54);
-      const lines = [...doc.querySelectorAll<SVGElement>('.doc-line')], caret = doc.querySelector<SVGElement>('.caret')!;
-      kit.internal.loop(ctx, caret, [{ opacity:1 }, { opacity:0 }], { duration:520, easing:'steps(1, end)' });
-      const L = 850, GAP = 170, T0 = 380;
-      lines.forEach((ln, i) => {
-        const w = W[i], keys = Math.round(w / 3), t0 = T0 + i * (L + GAP);
-        kit.later(ctx, () => {
-          ln.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:L, easing:`steps(${keys}, end)`, fill:'forwards' });
-          caret.animate([{ transform:`translate(0px,${i * 9}px)` }, { transform:`translate(${w}px,${i * 9}px)` }], { duration:L, easing:`steps(${keys}, end)`, fill:'forwards' });
-          ctx.fe.eyes.animate([{ transform:'translateX(-3px)' }, { transform:'translateX(4px)' }], { duration:L, fill:'forwards' });   // lee mientras escribe
-          // cada tecla: un golpecito del cuerpo y un parpadeo de la luz de la pantalla
-          kit.internal.play(ctx, ctx.el.breath, [{}, ...Array.from({ length:keys * 2 }, (_, k) => ({ offset:(k + 1) / (keys * 2 + 1), transform: k % 2 ? kit.S(1) : kit.S(1.022,.974) })), { transform:kit.S(1) }], { duration:L });
-          kit.internal.tint(ctx, { rb:'#86E9FF' });
-          kit.internal.lit(ctx, 'rb', Array.from({ length:keys + 1 }, (_, k) => ({ offset:k / keys, opacity: k % 2 ? .52 : .32 })), L, { easing:'steps(1, end)' });
-        }, t0);
-        // retorno de carro: los ojos regresan de golpe al inicio del renglón
-        kit.later(ctx, () => ctx.fe.eyes.animate([{ transform:'translateX(4px)' }, { transform:'translateX(-3px)' }], { duration:150, easing:'ease-in', fill:'forwards' }), t0 + L + 20);
-      });
-      kit.later(ctx, () => {   // guardado: palomita en la hoja
-        kit.internal.stopLoops(ctx); caret.style.visibility = 'hidden';
-        ctx.fe.eyes.getAnimations().forEach(a => a.cancel());
-        const mark = kit.internal.mk(ctx, 'path', { d:`M${x0 + 32} ${y0 + 10} L${x0 + 35} ${y0 + 13} L${x0 + 40.5} ${y0 + 6.5}`, class:'plan-mark', 'stroke-dasharray':14, 'stroke-dashoffset':14 }, doc);
-        mark.animate([{ strokeDashoffset:14 }, { strokeDashoffset:0 }], { duration:300, fill:'forwards' });
-        kit.internal.setPose(ctx, { yaw:0, pitch:0 }); kit.internal.nod(ctx, .18); kit.internal.swapEyes(ctx, 'happy', 700); kit.internal.flash(ctx, .14, 500, '#86E9FF');
-        doc.animate([{ opacity:1 }, { opacity:0, transform:'translateY(-8px)' }], { duration:350, delay:650, fill:'forwards' });
-      }, T0 + 3 * (L + GAP) + 80);
-    },
-    creating(ctx: BotContext) {   // brotan chispas de colores de su cabeza; cada una tiñe la luz; remata con un ¡ta-da!
-      kit.internal.breathe(ctx, [{ transform:kit.S(1) }, { transform:kit.S(1.03,.97) }], 300);
-      kit.internal.animatePose(ctx, u => ({ yaw: .22 * Math.sin(kit.internal.TAU * u), pitch: -.18, roll: 4 * Math.sin(kit.internal.TAU * 2 * u) }), 1600, { repeat:true });
-      ctx.fe.eyeList.forEach(e => kit.internal.loop(ctx, e, [{ transform:kit.S(1.1,1.16) }, { transform:kit.S(1.18,1.24) }], { duration:320, direction:'alternate', easing:'ease-in-out' }));
-      const top = ctx.shape.cy - 62;
-      kit.internal.spark(ctx, top); ctx.zTimer = setInterval(() => kit.internal.spark(ctx, top), 240);
-      kit.later(ctx, () => {   // ¡ta-da!
-        clearInterval(ctx.zTimer ?? undefined); ctx.zTimer = null;
-        ctx.subAnims.forEach(a => { if ((a.effect as KeyframeEffect | null)?.target !== ctx.el.breath) a.cancel(); });
-        kit.internal.setPose(ctx, { yaw:0, pitch:0, roll:0 });
-        for (let i = 0; i < 9; i++) kit.internal.spark(ctx, top, true);
-        kit.internal.flash(ctx, .3, 800, kit.internal.SPARK_COLORS[Math.floor(Math.random() * kit.internal.SPARK_COLORS.length)]);
-        kit.internal.miniHop(ctx, 30); kit.internal.swapEyes(ctx, 'happy', 900);
-      }, 3500);
-    },
-    planning(ctx: BotContext) {   // escribe su lista, la palomea renglón por renglón (tachando cada uno) y le pone un sello de "listo"
-      kit.internal.breathe(ctx, [{ transform:kit.S(1) }, { transform:kit.S(1.015,.985) }], 900);
-      const x0 = 164, y0 = 22, LW = [20, 16, 12];
-      const card = kit.internal.mk(ctx, 'g', { class:'plan' });
-      card.innerHTML = `<rect class="plan-card" x="${x0}" y="${y0}" width="48" height="62" rx="8"/><rect class="doc-title" x="${x0 + 8}" y="${y0 + 8}" width="22" height="4" rx="2"/>` +
-        LW.map((w, i) => { const y = y0 + 19 + i * 13;
-          return `<rect class="plan-box" x="${x0 + 8}" y="${y}" width="9" height="9" rx="2.5" style="transform-box:fill-box;transform-origin:center"/>
-            <rect class="doc-line" x="${x0 + 21}" y="${y + 3}" width="${w}" height="3" rx="1.5" style="transform-origin:${x0 + 21}px ${y + 4.5}px;transform:scaleX(0)"/>
-            <rect class="strike" x="${x0 + 19.5}" y="${y + 3.9}" width="${w + 3}" height="1.3" style="transform-origin:${x0 + 19.5}px ${y + 4.5}px;transform:scaleX(0)"/>
-            <path class="plan-mark" d="M${x0 + 9.5} ${y + 4.5} L${x0 + 12} ${y + 7} L${x0 + 16.5} ${y + 1.5}" stroke-dasharray="14" stroke-dashoffset="14"/>`; }).join('');
-      card.style.transformOrigin = `${x0}px ${y0 + 62}px`;
-      card.animate([{ opacity:0, transform:'translateY(10px) rotate(8deg) scale(.7)' }, { opacity:1, transform:'rotate(-3deg)' }], { duration:ctx.spring.duration, easing:ctx.spring.easing, fill:'forwards' });
-      const q = (s: string) => [...card.querySelectorAll<SVGElement>(s)], lines = q('.doc-line'), strikes = q('.strike'), marks = q('.plan-mark'), boxes = q('.plan-box');
-      kit.internal.setPose(ctx, { yaw:.42, pitch:-.24 }); kit.internal.squint(ctx, .88);
-      lines.forEach((ln, i) => kit.later(ctx, () => {   // primero anota los pendientes
-        ln.animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:300, easing:'steps(5, end)', fill:'forwards' });
-        kit.internal.setPose(ctx, { yaw:.42, pitch:-.24 + i * .1 });
-        kit.internal.play(ctx, ctx.el.breath, [{}, { transform:kit.S(1.02,.975), offset:.3 }, { transform:kit.S(1) }], { duration:300 });
-      }, 380 + i * 320));
-      let lift = 0;
-      [1500, 2180, 2860].forEach((t, i) => kit.later(ctx, () => {
-        kit.internal.setPose(ctx, { yaw:.42, pitch:-.24 + i * .12 });   // baja la mirada renglón por renglón
-        boxes[i].animate([{ transform:kit.S(1) }, { transform:kit.S(1.35) }, { transform:kit.S(1) }], { duration:300 });
-        marks[i].animate([{ strokeDashoffset:14 }, { strokeDashoffset:0 }], { duration:240, easing:'ease-out', fill:'forwards' });
-        strikes[i].animate([{ transform:'scaleX(0)' }, { transform:'scaleX(1)' }], { duration:220, delay:170, fill:'forwards' });
-        lines[i].animate([{ opacity:1 }, { opacity:.4 }], { duration:300, delay:200, fill:'forwards' });
-        ctx.subAnims.push(ctx.el.L.lift.animate([{ opacity:lift }, { opacity:lift + .06 }], { duration:320, fill:'forwards' })); lift += .06;
-        kit.internal.nod(ctx, .16, 300); kit.internal.blink(ctx);
-      }, t));
-      kit.later(ctx, () => {   // ¡sello!
-        const st = kit.internal.mk(ctx, 'g', { class:'stamp' }, card, `<circle cx="${x0 + 40}" cy="${y0 + 55}" r="9"/><path d="M${x0 + 36} ${y0 + 55} L${x0 + 39} ${y0 + 58} L${x0 + 44.5} ${y0 + 51.5}"/>`);
-        st.style.transformOrigin = `${x0 + 40}px ${y0 + 55}px`;
-        st.animate([{ transform:'scale(2.2) rotate(-25deg)', opacity:0 }, { transform:'scale(.9) rotate(-8deg)', opacity:1, offset:.7 }, { transform:'scale(1) rotate(-10deg)', opacity:1 }], { duration:380, easing:'ease-in', fill:'forwards' });
-        kit.later(ctx, () => card.animate([{ transform:'rotate(-3deg)' }, { transform:'rotate(-3deg) translateY(2px)' }, { transform:'rotate(-3deg)' }], { duration:200 }), 280);
-      }, 3300);
-      kit.later(ctx, () => {
-        kit.internal.stopLoops(ctx); kit.internal.setPose(ctx, { yaw:0, pitch:0 });
-        card.animate([{ opacity:1, transform:'rotate(-3deg)' }, { opacity:0, transform:'translateY(-10px) rotate(-3deg)' }], { duration:400, delay:420, fill:'forwards' });
-        kit.internal.flash(ctx, .26, 800, '#9CFFB8'); kit.internal.miniHop(ctx, 24); kit.internal.swapEyes(ctx, 'happy', 800);
-      }, 3760);
-    },
+    // Las rutinas de escribir, crear y planear (exageradas) viven en `work-scenes.ts`; su primera variante es la que sale por defecto.
+    typing: tapping,
+    creating: sparks,
+    planning: list,
     deep(ctx: BotContext) {
       kit.internal.breathe(ctx, [{ transform:kit.S(1) }, { transform:kit.S(1.045,.955) }], 2400);
       kit.internal.loop(ctx, ctx.el.shadow, [{ transform:kit.S(1) }, { transform:kit.S(1.06) }], { duration:2400, direction:'alternate', easing:'ease-in-out' });

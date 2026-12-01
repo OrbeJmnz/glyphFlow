@@ -1,4 +1,5 @@
 import { gestureEffects } from './flip-fx';
+import { perform } from './shared';
 import { gfBotKit, type GfBotGestureContext as BotContext, type GfBotGestureDef } from 'glyphflow/bots';
 
 const kit = gfBotKit;
@@ -24,162 +25,213 @@ const aire = (a: number, b: number, c: number, d: number) => (t: number) =>
 const boca = (ctx: BotContext, ms: number, at: number, name: string, span: number) =>
   kit.later(ctx, () => kit.setMouth(ctx, name, span * ms), at * ms);
 
-// ── 01 · SUPER BOUNCE ─────────────────────────────────────────────────────────────────────────
+// ── 01 · SUPER BOUNCE ───────────────────────────────────────────────────────────────────────────
 
-export const BOUNCE_MS = 1500;
-const BOUNCE_H = 120;
+export const BOUNCE_MS = 1900;
+const BOUNCE_H = 150;
 let bounceDef: GestureDef | undefined;
 
-/** BOING: se carga contra el suelo, sale disparado, aterriza con un squash enorme y rebota dos veces perdiendo ~60 % cada vez. */
+/** BOING de dibujo animado: contra-anticipación, agacharse apretado, estirarse al despegar, ingravidez, cuadro congelado en el golpe y cuatro rebotes. */
 export function superBounceDef(): GestureDef {
+  const m = kit.motion;
   return (bounceDef ??= {
-    score: kit.motion.score(
-      kit.motion.settle(0),
-      kit.motion.anticipate(0.15, { y: 8, sx: 1.16, sy: 0.8, spread: 0.2, drag: -2 }),
-      // Despegue: la falda se queda un instante atrás.
-      kit.motion.launch(0.26, { y: -34, sx: 0.89, sy: 1.2, spread: -0.06, drag: 7 }),
-      kit.motion.key(0.4, { y: -88, sx: 0.96, sy: 1.05, spread: 0, drag: 3 }),
-      // Cima: ingravidez.
-      kit.motion.key(0.55, { y: -BOUNCE_H, sx: 1.02, sy: 0.98, drag: 0 }),
-      // Caída: se estira antes del golpe.
-      kit.motion.key(0.67, { y: -60, sx: 0.92, sy: 1.1, drag: -4 }),
-      kit.motion.impact(0.77, { y: 0, sx: 1.18, sy: 0.8, spread: 0.26, drag: -2 }),
-      // Rebotes: grande → pequeño → asienta.
-      kit.motion.bounce(0.77, 0.98, 32, 2, 0.4),
-      kit.motion.overshoot(0.9, { spread: 0.08 }),
-      // Cuerpo de gel en el aire: los bultos salen al despegar, el máximo está en la cima y se apagan al caer.
-      kit.motion.key(0.22, { gel: 0 }),
-      kit.motion.key(0.36, { gel: 6 }),
-      kit.motion.key(0.55, { gel: 9 }),
-      kit.motion.key(0.68, { gel: 5 }),
-      kit.motion.key(0.77, { gel: 0 }),
-      kit.motion.settle(1),
+    score: m.score(
+      m.settle(0),
+      // Contra-anticipación: sube un pelo antes de agacharse, y por eso el agacharse se lee más.
+      m.key(0.05, { y: -4, sx: 0.97, sy: 1.04 }),
+      // Se agacha apretado y AGUANTA (el resorte comprimido).
+      m.anticipate(0.17, { y: 8, sx: 1.36, sy: 0.62, spread: 0.3, drag: -3 }),
+      m.key(0.23, { y: 9, sx: 1.4, sy: 0.6, spread: 0.32, drag: -3 }),
+      // Despegue: se estira al máximo y la falda se queda atrás.
+      m.launch(0.29, { y: -50, sx: 0.74, sy: 1.42, spread: -0.1, drag: 10 }),
+      m.key(0.4, { y: -118, sx: 0.8, sy: 1.28, spread: -0.04, drag: 5 }),
+      // Cima: ingravidez, un respiro entero.
+      m.key(0.5, { y: -BOUNCE_H, sx: 1.04, sy: 0.96, drag: 0 }),
+      m.key(0.55, { y: -BOUNCE_H + 2, sx: 1.05, sy: 0.95, drag: 0 }),
+      // Caída: se estira otra vez antes del golpe.
+      m.key(0.64, { y: -80, sx: 0.78, sy: 1.38, drag: -6 }),
+      // El golpe: aplastado a la mitad de su alto, y se queda así un cuadro (cuadro congelado).
+      m.impact(0.72, { y: 0, sx: 1.5, sy: 0.5, spread: 0.42, drag: -4 }),
+      m.key(0.745, { y: 0, sx: 1.5, sy: 0.5, spread: 0.42, drag: -4 }),
+      // Cuatro rebotes que pierden fuerza despacio, cada uno con su propio aplastamiento.
+      m.key(0.8, { y: -58, sx: 0.84, sy: 1.22, spread: 0.1, drag: 3 }),
+      m.key(0.855, { y: 0, sx: 1.32, sy: 0.72, spread: 0.26 }),
+      m.key(0.89, { y: -24, sx: 0.92, sy: 1.1, spread: 0.04 }),
+      m.key(0.92, { y: 0, sx: 1.14, sy: 0.88, spread: 0.12 }),
+      m.key(0.943, { y: -8, sx: 0.98, sy: 1.03 }),
+      m.key(0.965, { y: 0, sx: 1.05, sy: 0.96, spread: 0.04 }),
+      m.overshoot(0.985, { sx: 0.995, sy: 1.005, spread: 0 }),
+      // Cuerpo de gel: se abulta al subir, se vacía al golpear y tiembla un rato después.
+      m.key(0.22, { gel: 0 }),
+      m.key(0.4, { gel: 8 }),
+      m.key(0.5, { gel: 12 }),
+      m.key(0.66, { gel: 6 }),
+      m.key(0.72, { gel: 0 }),
+      m.key(0.8, { gel: 5 }),
+      m.key(0.9, { gel: 0 }),
+      m.settle(1),
     ),
-    grounded: aire(0.18, 0.3, 0.7, 0.78),
-    gelPhase: (t) => 9 * t,
+    grounded: aire(0.2, 0.31, 0.66, 0.725),
+    gelPhase: (t) => 12 * t,
   });
 }
 
 export function superBounce(ctx: BotContext): number {
-  const ms = kit.motion.gestureDuration(ctx, 'super-bounce', BOUNCE_MS, 600, 4000);
-  if (ctx.reduce) return kit.motion.reducedHop(ctx, ms);
-  ctx.hooks.act(ms);
-  const at = kit.motion.runGesture(ctx, superBounceDef(), ms);
-  kit.motion.shadowByHeight(ctx, at, ms, BOUNCE_H);
-  gestureEffects(ctx, ms, {
-    up: [0.2, 0.38], down: [0.6, 0.76], speedUp: [0.24, 0.42], speedDown: [0.62, 0.78],
-    impacts: [{ at: 0.77, big: true }, { at: 0.9 }],
+  return perform(ctx, 'super-bounce', superBounceDef, {
+    ms: BOUNCE_MS,
+    min: 600,
+    max: 4000,
+    alto: BOUNCE_H,
+    extras: (c, ms) => {
+      gestureEffects(c, ms, {
+        up: [0.27, 0.42],
+        down: [0.58, 0.72],
+        speedUp: [0.3, 0.46],
+        speedDown: [0.6, 0.74],
+        impacts: [{ at: 0.72, big: true }, { at: 0.855 }, { at: 0.92 }],
+      });
+      kit.eyeSeq(c, [
+        { transform: kit.S(1, 1), offset: 0 },
+        { transform: kit.S(1.06, 0.4), offset: 0.17 }, // aprieta los ojos al agacharse
+        { transform: kit.S(1.08, 0.3), offset: 0.23 },
+        { transform: kit.S(1.3, 1.7), offset: 0.3 }, // despega: los abre de golpe
+        { transform: kit.S(1.28, 1.55), offset: 0.55 },
+        { transform: kit.S(1.2, 1.4), offset: 0.7 },
+        { transform: kit.S(1.05, 0.08), offset: 0.72 }, // el golpe: los cierra
+        { transform: kit.S(1.1, 1.3), offset: 0.78 }, // mareado, abiertos
+        { transform: kit.S(1, 0.2), offset: 0.855 }, // parpadea en el segundo contacto
+        { transform: kit.S(1.05, 1.15), offset: 0.9 },
+        { transform: kit.S(1, 1), offset: 1 },
+      ], ms);
+      boca(c, ms, 0.12, 'smile', 0.1);
+      boca(c, ms, 0.29, 'open', 0.5);
+      boca(c, ms, 0.72, 'wide', 0.2);
+      boca(c, ms, 0.855, 'o', 0.08);
+    },
   });
-  kit.eyeSeq(ctx, [
-    { transform: kit.S(1, 1), offset: 0 },
-    { transform: kit.S(1.04, 0.5), offset: 0.15 }, // aprieta
-    { transform: kit.S(1.14, 1.3), offset: 0.3 }, // abre al despegar
-    { transform: kit.S(1.12, 1.2), offset: 0.6 },
-    { transform: kit.S(1, 0.1), offset: 0.76 }, // impacto: cierra
-    { transform: kit.S(1, 1.08), offset: 0.86 },
-    { transform: kit.S(1, 1), offset: 1 },
-  ], ms);
-  boca(ctx, ms, 0.12, 'smile', 0.12);
-  boca(ctx, ms, 0.26, 'open', 0.4);
-  boca(ctx, ms, 0.77, 'wide', 0.18);
-  return ms;
 }
 
-// ── 06 · STRETCH & SNAP ───────────────────────────────────────────────────────────────────────
+// ── 06 · STRETCH & SNAP ──────────────────────────────────────────────────────────────────────────
 
-export const STRETCH_MS = 700;
+export const STRETCH_MS = 1100;
 let stretchDef: GestureDef | undefined;
 
-/** Se estira como chicle con la base casi fija y vuelve de golpe; la falda reacciona un poco después que el cuerpo. */
+/** Se estira hasta temblar, aguanta la tensión y chasquea con un aplastamiento que se pasa de largo antes de asentarse. */
 export function stretchSnapDef(): GestureDef {
+  const m = kit.motion;
   return (stretchDef ??= {
-    score: kit.motion.score(
-      kit.motion.settle(0),
-      kit.motion.anticipate(0.1, { sx: 1.03, sy: 0.96, spread: 0.03 }),
-      // Estira (la cabeza sube, la base se queda) y se sostiene.
-      kit.motion.key(0.38, { sx: 0.88, sy: 1.26, spread: -0.06 }),
-      kit.motion.key(0.5, { sx: 0.88, sy: 1.27, spread: -0.06 }),
-      // Snap: la parte de arriba baja primero; la falda llega después.
-      kit.motion.overshoot(0.6, { sx: 1.06, sy: 0.93, spread: 0.02 }),
-      kit.motion.key(0.68, { spread: 0.14 }),
-      kit.motion.key(0.78, { sx: 0.98, sy: 1.03, spread: -0.03 }),
-      kit.motion.key(0.89, { sx: 1.005, sy: 0.99, spread: 0.01 }),
-      kit.motion.settle(1),
+    score: m.score(
+      m.settle(0),
+      // Se agarra al suelo.
+      m.anticipate(0.08, { sx: 1.08, sy: 0.9, spread: 0.08 }),
+      // Estira despacio al principio (resistencia) y cada vez más.
+      m.key(0.2, { sx: 0.96, sy: 1.08, spread: -0.02 }),
+      m.key(0.3, { sx: 0.84, sy: 1.3, spread: -0.07 }),
+      m.key(0.4, { sx: 0.74, sy: 1.53, spread: -0.12 }),
+      // Aguanta y TIEMBLA: la tensión de un resorte a punto de soltarse.
+      m.key(0.44, { sx: 0.72, sy: 1.56, spread: -0.12 }),
+      m.key(0.47, { sx: 0.745, sy: 1.5, spread: -0.1 }),
+      m.key(0.5, { sx: 0.715, sy: 1.57, spread: -0.12 }),
+      m.key(0.53, { sx: 0.74, sy: 1.52, spread: -0.11 }),
+      // SNAP: se pasa de largo, aplastado a la mitad; la falda llega DESPUÉS (abre a 0.66), como en la partitura original.
+      m.overshoot(0.6, { sx: 1.42, sy: 0.52, spread: 0.06, drag: -3 }),
+      // Y rebota con cuatro oscilaciones que se apagan despacio.
+      m.key(0.66, { sx: 0.88, sy: 1.2, spread: 0.3, drag: 4 }),
+      m.key(0.72, { sx: 1.16, sy: 0.88, spread: 0.14, drag: -2 }),
+      m.key(0.79, { sx: 0.95, sy: 1.07, spread: -0.04, drag: 1 }),
+      m.key(0.86, { sx: 1.04, sy: 0.97, spread: 0.03 }),
+      m.key(0.93, { sx: 0.99, sy: 1.01 }),
+      m.settle(1),
     ),
-    grounded: () => 1, // la base no se despega: la deformación va entera en `.hop`
+    grounded: () => 1, // la base no se despega: toda la deformación va en `.hop`
   });
 }
 
 export function stretchSnap(ctx: BotContext): number {
-  const ms = kit.motion.gestureDuration(ctx, 'stretch-snap', STRETCH_MS, 300, 3000);
-  if (ctx.reduce) return kit.motion.reducedHop(ctx, ms);
-  ctx.hooks.act(ms);
-  const at = kit.motion.runGesture(ctx, stretchSnapDef(), ms);
-  kit.motion.shadowByHeight(ctx, at, ms, 40, 0.3);
-  gestureEffects(ctx, ms, { impacts: [{ at: 0.6 }] }); // el chasquido
-  kit.eyeSeq(ctx, [
-    { transform: kit.S(1, 1), offset: 0 },
-    { transform: kit.S(1.02, 0.7), offset: 0.1 },
-    { transform: kit.S(1.1, 1.22), offset: 0.38 },
-    { transform: kit.S(1.1, 1.22), offset: 0.5 },
-    { transform: kit.S(1, 0.25), offset: 0.62 }, // snap: los cierra
-    { transform: kit.S(1, 1.06), offset: 0.76 },
-    { transform: kit.S(1, 1), offset: 1 },
-  ], ms);
-  boca(ctx, ms, 0.3, 'o', 0.3);
-  boca(ctx, ms, 0.62, 'wide', 0.14);
-  return ms;
+  return perform(ctx, 'stretch-snap', stretchSnapDef, {
+    ms: STRETCH_MS,
+    min: 300,
+    max: 3000,
+    alto: 40,
+    extras: (c, ms) => {
+      gestureEffects(c, ms, { impacts: [{ at: 0.6, big: true }] }); // el chasquido, con todos los rayos
+      kit.eyeSeq(c, [
+        { transform: kit.S(1, 1), offset: 0 },
+        { transform: kit.S(1.05, 0.6), offset: 0.08 },
+        { transform: kit.S(1.16, 1.4), offset: 0.4 }, // el esfuerzo: los ojos se salen
+        { transform: kit.S(1.18, 1.5), offset: 0.53 },
+        { transform: kit.S(1, 0.1), offset: 0.62 }, // snap: los cierra de golpe
+        { transform: kit.S(1.1, 1.25), offset: 0.72 },
+        { transform: kit.S(1, 1), offset: 1 },
+      ], ms);
+      boca(c, ms, 0.3, 'o', 0.3);
+      boca(c, ms, 0.6, 'wide', 0.2);
+    },
+  });
 }
 
-// ── 17 · SCARED RECOIL ────────────────────────────────────────────────────────────────────────
+// ── 17 · SCARED RECOIL ───────────────────────────────────────────────────────────────────────────
 
-export const RECOIL_MS = 900;
+export const RECOIL_MS = 1400;
 let recoilDef: GestureDef | undefined;
 
-/** Susto: sube, se estira y se estrecha, aguanta un instante, cae y tiembla como gel (no como una vibración). */
+/** Susto de dibujo animado: los ojos saltan antes que el cuerpo, se estira y echa hacia atrás, TIEMBLA en el aire y cae con un golpe que le dura temblando. */
 export function scaredRecoilDef(): GestureDef {
+  const m = kit.motion;
   return (recoilDef ??= {
-    score: kit.motion.score(
-      kit.motion.settle(0),
-      // El cuerpo arranca un poco DESPUÉS que los ojos (los ojos van en `eyeSeq`, desde el 0).
-      kit.motion.settle(0.05),
-      kit.motion.launch(0.15, { y: -22, sx: 0.91, sy: 1.16, spread: -0.04, drag: 4 }),
-      // Aguanta un instante arriba.
-      kit.motion.key(0.26, { y: -23, sx: 0.92, sy: 1.14, drag: 3 }),
-      // Cae.
-      kit.motion.impact(0.38, { y: 0, sx: 1.1, sy: 0.9, spread: 0.14, drag: -2 }),
-      kit.motion.overshoot(0.46, { sx: 0.98, sy: 1.03, spread: 0 }),
-      kit.motion.key(0.15, { gel: 4 }),
-      kit.motion.key(0.26, { gel: 4 }),
-      kit.motion.key(0.38, { gel: 0 }),
-      // Tiembla: izquierda, derecha… con la falda un poco detrás.
-      kit.motion.wobble(0.42, 0.46, 'roll', [5, -4.2, 3, -2.2, 1.2]),
-      kit.motion.wobble(0.42, 0.46, 'x', [1.8, -1.5, 1.1, -0.7, 0.3]),
-      kit.motion.wobble(0.42, 0.42, 'drag', [-2.4, 2, -1.4, 0.8, -0.3], 1, 0.04),
-      kit.motion.settle(1),
+    score: m.score(
+      m.settle(0),
+      // El cuerpo arranca un poco DESPUÉS que los ojos (van en `eyeSeq`, desde el 0).
+      m.settle(0.04),
+      // Un respingo: se encoge un instante antes de salir disparado hacia atrás.
+      m.key(0.08, { y: -6, sx: 0.95, sy: 1.08, roll: -4 }),
+      m.launch(0.16, { y: -70, sx: 0.72, sy: 1.4, spread: -0.08, drag: 8, roll: -9 }),
+      // Aguanta arriba, tiritando.
+      m.key(0.22, { y: -72 }),
+      m.key(0.27, { y: -74 }),
+      m.key(0.32, { y: -72 }),
+      m.wobble(0.19, 0.16, 'x', [3, -3, 3, -3, 2.5, -2.5]),
+      // Cae con un golpe grande.
+      m.impact(0.44, { y: 0, sx: 1.34, sy: 0.66, spread: 0.3, drag: -3, roll: 6 }),
+      m.overshoot(0.52, { sx: 0.93, sy: 1.1, spread: 0 }),
+      // Gel: se abulta con el susto y se vacía al caer.
+      m.key(0.16, { gel: 6 }),
+      m.key(0.3, { gel: 6 }),
+      m.key(0.44, { gel: 0 }),
+      m.key(0.5, { gel: 5 }),
+      m.key(0.8, { gel: 0 }),
+      // Y TIEMBLA mucho tiempo: giro, desplazamiento y falda, cada uno con su propio ritmo.
+      m.wobble(0.5, 0.42, 'roll', [10, -9, 7, -5, 3.5, -2, 1]),
+      m.wobble(0.5, 0.42, 'x', [3, -2.5, 2, -1.4, 0.8]),
+      m.wobble(0.5, 0.4, 'drag', [-3.4, 2.8, -2, 1.2, -0.5], 1, 0.04),
+      m.settle(1),
     ),
-    grounded: aire(0.1, 0.2, 0.3, 0.38),
+    grounded: aire(0.1, 0.2, 0.36, 0.44),
     faceK: 0.5,
     gelPhase: (t) => 12 * t,
   });
 }
 
 export function scaredRecoil(ctx: BotContext): number {
-  const ms = kit.motion.gestureDuration(ctx, 'scared-recoil', RECOIL_MS, 400, 3000);
-  if (ctx.reduce) return kit.motion.reducedHop(ctx, ms);
-  ctx.hooks.act(ms);
-  const at = kit.motion.runGesture(ctx, scaredRecoilDef(), ms);
-  kit.motion.shadowByHeight(ctx, at, ms, 40);
-  gestureEffects(ctx, ms, { up: [0.1, 0.26], speedUp: [0.12, 0.3], impacts: [{ at: 0.38 }] });
-  // Los ojos reaccionan primero: ya están abiertos de golpe cuando el cuerpo todavía no se mueve.
-  kit.eyeSeq(ctx, [
-    { transform: kit.S(1, 1), offset: 0 },
-    { transform: kit.S(1.28, 1.45), offset: 0.03 },
-    { transform: kit.S(1.28, 1.45), offset: 0.3 },
-    { transform: kit.S(1.14, 1.25), offset: 0.55 },
-    { transform: kit.S(1.04, 1.08), offset: 0.8 },
-    { transform: kit.S(1, 1), offset: 1 },
-  ], ms);
-  boca(ctx, ms, 0.02, 'o', 0.7);
-  return ms;
+  return perform(ctx, 'scared-recoil', scaredRecoilDef, {
+    ms: RECOIL_MS,
+    min: 400,
+    max: 3000,
+    alto: 70,
+    extras: (c, ms) => {
+      gestureEffects(c, ms, { up: [0.1, 0.26], speedUp: [0.12, 0.3], impacts: [{ at: 0.44, big: true }] });
+      // Los ojos saltan PRIMERO, más de lo que el cuerpo justifica: ya están abiertos de par en par cuando el cuerpo aún no se mueve.
+      kit.eyeSeq(c, [
+        { transform: kit.S(1, 1), offset: 0 },
+        { transform: kit.S(1.5, 1.9), offset: 0.03 },
+        { transform: kit.S(1.5, 1.9), offset: 0.32 },
+        { transform: kit.S(1.04, 0.15), offset: 0.44 }, // el golpe: parpadeo
+        { transform: kit.S(1.3, 1.5), offset: 0.52 },
+        { transform: kit.S(1.12, 1.2), offset: 0.8 },
+        { transform: kit.S(1, 1), offset: 1 },
+      ], ms);
+      boca(c, ms, 0.02, 'o', 0.75); // un grito que dura
+      boca(c, ms, 0.46, 'wide', 0.15);
+    },
+  });
 }

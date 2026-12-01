@@ -5,7 +5,7 @@ import { makeRobot } from '../shapes/robot';
 import { cubeShape } from '../shapes/retired';
 import { baseFor, baseRoll } from './base-pose';
 import { createBotContext, type BotContext, type GfBotOptions } from './context';
-import { REANUDA_MS, act, clearFace, clearRoutine, installStateHooks, nextRoutine, setRoutine, setState } from './state';
+import { REANUDA_MS, RUTINA_MS, act, clearFace, clearRoutine, installStateHooks, nextRoutine, setRoutine, setState } from './state';
 import { setShape } from './setters';
 import { hop } from './gestures';
 
@@ -151,7 +151,7 @@ describe('glyphflow/bots · estados y rutinas', () => {
       const labels: string[] = [];
       const ctx = bot({ onRoutine: (_s, l) => l && labels.push(l) });
       setState(ctx, 'working');
-      vi.advanceTimersByTime(4700 * 7);
+      vi.advanceTimersByTime(RUTINA_MS * 7);
       const rutinas = labels.map((l) => l.split(' · ')[0]);
       expect(rutinas.slice(0, 6)).toEqual([...ROUTINES.working]);
       expect(rutinas[6]).toBe('typing'); // da la vuelta
@@ -174,10 +174,10 @@ describe('glyphflow/bots · estados y rutinas', () => {
       const labels: string[] = [];
       const ctx = bot({ onRoutine: (_s, l) => l && labels.push(l) });
       setRoutine(ctx, 'planning');
-      vi.advanceTimersByTime(4700 * 2);
+      vi.advanceTimersByTime(RUTINA_MS * 2);
       expect(labels).toEqual(['planning · list', 'planning · notes', 'planning · route']);
       setRoutine(ctx, 'auto');
-      vi.advanceTimersByTime(4700);
+      vi.advanceTimersByTime(RUTINA_MS);
       expect(labels.at(-1)?.startsWith('planning')).toBe(false);
     });
 
@@ -296,14 +296,14 @@ describe('glyphflow/bots · estados y rutinas', () => {
       });
     });
 
-    it('nextRoutine arranca una rutina ya y deja la siguiente programada a los 4.7 s', () => {
+    it('nextRoutine arranca una rutina ya y deja la siguiente programada a los 5.4 s (trabajando)', () => {
       const onRoutine = vi.fn();
       const ctx = bot({ onRoutine });
       setState(ctx, 'working');
       onRoutine.mockClear();
       nextRoutine(ctx);
       expect(onRoutine).toHaveBeenCalledTimes(1);
-      vi.advanceTimersByTime(4699);
+      vi.advanceTimersByTime(RUTINA_MS - 1);
       expect(onRoutine).toHaveBeenCalledTimes(1);
       vi.advanceTimersByTime(1);
       expect(onRoutine).toHaveBeenCalledTimes(2);

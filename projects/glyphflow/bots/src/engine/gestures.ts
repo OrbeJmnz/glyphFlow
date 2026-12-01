@@ -7,6 +7,7 @@ import { blink, eyeSeq, lookTo, swapEyes } from './eyes';
 import { flash, lit, sweep, tint } from './light';
 import { setMouth } from './mouth';
 import { f2, f3 } from '../data/color';
+import { slideFace } from './work-fx';
 import { type BotContext } from './context';
 
 
@@ -191,18 +192,29 @@ import { type BotContext } from './context';
     [.25, .4, .55, .7].forEach((t, i) => later(ctx, () => { puff(ctx, 62, top + 14); puff(ctx, 138, top + 14); }, d * t + i * 30, ctx.lookTimers));
   }
 
-  export function sad(ctx: BotContext) {   // tristeza: cejas caídas, mira al piso, suspira y le salen lágrimas
-    const d = 2800 * slow(ctx); ctx.hooks.act(d);
-    showFor(ctx, ctx.fe.browS, d); holdEyes(ctx, S(1,.78), d);
-    ctx.fe.eyes.animate([{ transform:'translateY(0)' }, { transform:'translateY(3px)', offset:.15 }, { transform:'translateY(3px)', offset:.85 }, { transform:'translateY(0)' }], { duration:d });
-    animatePose(ctx, u => { const e = Math.sin(Math.PI * clamp01(u / .95)); return { pitch: .32 * e, roll: -5 * e }; }, d);
-    play(ctx, ctx.el.breath, [{}, { transform:S(1.02,1.02), offset:.2 }, { transform:S(1.05,.93), offset:.45 }, { transform:S(1.05,.93), offset:.85 }, { transform:S(1) }], { duration:d, easing:'ease-in-out' });
-    lit(ctx, 'dim', [{ opacity:0 }, { opacity:.26, offset:.2 }, { opacity:.26, offset:.85 }, { opacity:0 }], d);
-    mood(ctx, '#4B7BFF', [{ opacity:0 }, { opacity:.18, offset:.2 }, { opacity:.18, offset:.85 }, { opacity:0 }], d);
-    lit(ctx, 'gloss', [{ opacity:1 }, { opacity:.55, offset:.2 }, { opacity:.55, offset:.85 }, { opacity:1 }], d);
-    const drop = (tear: Element, delay: number) => tear.animate([{ transform:'translateY(0) scale(.6)', opacity:0 }, { transform:'translateY(2px) scale(1)', opacity:1, offset:.25 }, { transform:'translateY(26px) scale(.9)', opacity:0 }],
-      { duration:1000, delay, easing:'cubic-bezier(.5,0,.9,.6)' });
-    drop(ctx.fe.tears[0], d * .3); drop(ctx.fe.tears[1], d * .5); drop(ctx.fe.tears[0], d * .66);
+  const SAD_MS = 3700;
+  /** Un instante de esperanza, el desplome, cinco lágrimas y un sollozo que le sacude el cuerpo. */
+  export function sad(ctx: BotContext): void {
+    const d = SAD_MS * slow(ctx);
+    ctx.hooks.act(d);
+    showFor(ctx, ctx.fe.browS, d - 200);
+    holdEyes(ctx, S(1.06, 0.62), d - 200);
+    setMouth(ctx, 'frown', d - 300);
+    slideFace(ctx, [{ transform: 'translateY(0)' }, { transform: 'translateY(6px)', offset: 0.18 }, { transform: 'translateY(6px)', offset: 0.86 }, { transform: 'translateY(0)' }], { duration: d });
+    animatePose(ctx, (u) => {
+      const e = Math.sin(Math.PI * clamp01(u / 0.96));
+      const sob = u > 0.3 && u < 0.85 ? 2.2 * Math.sin(TAU * 4.5 * (u - 0.3)) : 0;
+      return { pitch: 0.5 * e, roll: -9 * e + sob * e };
+    }, d);
+    // sube un pelo (esperanza), se desploma y sufre tres sollozos
+    play(ctx, ctx.el.breath, [{}, { transform: S(0.96, 1.06), offset: 0.07 }, { transform: S(1.14, 0.8), offset: 0.26 }, { transform: S(1.1, 0.86), offset: 0.4 }, { transform: S(1.15, 0.78), offset: 0.5 }, { transform: S(1.1, 0.86), offset: 0.6 }, { transform: S(1.15, 0.78), offset: 0.7 }, { transform: S(1.1, 0.86), offset: 0.8 }, { transform: S(1.12, 0.84), offset: 0.9 }, { transform: S(1) }], { duration: d, easing: 'ease-in-out' });
+    lit(ctx, 'dim', [{ opacity: 0 }, { opacity: 0.38, offset: 0.2 }, { opacity: 0.38, offset: 0.85 }, { opacity: 0 }], d);
+    mood(ctx, '#4B7BFF', [{ opacity: 0 }, { opacity: 0.26, offset: 0.2 }, { opacity: 0.26, offset: 0.85 }, { opacity: 0 }], d);
+    lit(ctx, 'gloss', [{ opacity: 1 }, { opacity: 0.45, offset: 0.2 }, { opacity: 0.45, offset: 0.85 }, { opacity: 1 }], d);
+    const drop = (tear: Element, delay: number): void => {
+      tear.animate([{ transform: 'translateY(0) scale(.7)', opacity: 0 }, { transform: 'translateY(2px) scale(1.25)', opacity: 1, offset: 0.22 }, { transform: 'translateY(40px) scale(1)', opacity: 0 }], { duration: 1100, delay, easing: 'cubic-bezier(.5,0,.9,.6)' });
+    };
+    [0.22, 0.34, 0.46, 0.58, 0.7].forEach((t, i) => drop(ctx.fe.tears[i % 2], d * t));
   }
 
   export function sick(ctx: BotContext) {   // malestar: se pone verde, se tambalea, ojos a medio cerrar y suda

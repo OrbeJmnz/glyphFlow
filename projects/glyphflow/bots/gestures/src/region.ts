@@ -1,4 +1,5 @@
 import { gestureEffects } from './flip-fx';
+import { perform } from './shared';
 import { gfBotKit, type GfBotGestureContext as BotContext, type GfBotGestureDef as GestureDef } from 'glyphflow/bots';
 
 const kit = gfBotKit;
@@ -11,52 +12,59 @@ const kit = gfBotKit;
 const boca = (ctx: BotContext, ms: number, at: number, name: string, span: number) =>
   kit.later(ctx, () => kit.setMouth(ctx, name, span * ms), at * ms);
 
-// ── 09 · JELLY WOBBLE ─────────────────────────────────────────────────────────────────────────
+// ── 09 · JELLY WOBBLE ────────────────────────────────────────────────────────────────────────────
 
-export const JELLY_MS = 1000;
+export const JELLY_MS = 1400;
 let jellyDef: GestureDef | undefined;
 
-/** Un golpe lateral y una onda de gel que baja del cuerpo: la cabeza va primero, la base 20–50 ms después. */
+/** El golpe lateral manda la cabeza casi el doble de lejos y la onda de gel tarda en irse: la base responde mucho después y todo ondula varias veces más. */
 export function jellyWobbleDef(): GestureDef {
   const m = kit.motion;
   return (jellyDef ??= {
     score: m.score(
       m.settle(0),
-      // El golpe aplasta un poco el lado y se recupera con un sobrepaso.
-      m.impact(0.06, { sx: 0.94, sy: 1.03 }),
-      m.overshoot(0.18, { sx: 1.035, sy: 0.985 }),
-      m.key(0.34, { sx: 0.99, sy: 1.005 }),
-      // El cuerpo entero se inclina apenas, siguiendo a la cabeza.
-      m.wobble(0.06, 0.78, 'roll', [5.5, -4.2, 2.8, -1.5, 0.7]),
+      // El golpe aplasta el lado y el cuerpo sale despedido un poco.
+      m.impact(0.05, { sx: 0.84, sy: 1.08, x: -6 }),
+      m.overshoot(0.16, { sx: 1.1, sy: 0.94, x: 12 }),
+      m.key(0.3, { sx: 0.96, sy: 1.03, x: -6 }),
+      m.key(0.45, { sx: 1.03, sy: 0.99, x: 3 }),
+      // Y se inclina siguiendo a la cabeza, mucho más y durante más tiempo.
+      m.wobble(0.05, 0.85, 'roll', [11, -9, 7, -5.2, 3.5, -2, 1]),
+      m.key(0.1, { gel: 5 }),
+      m.key(0.55, { gel: 0 }),
       m.settle(1),
     ),
     field: [
       m.shear(
-        kit.track([[0, 0], [0.06, 0], [0.15, 36], [0.27, -26], [0.39, 16], [0.51, -9.5], [0.63, 4.8], [0.75, -1.9], [0.9, 0], [1, 0]]),
-        0.05,
+        kit.track([[0, 0], [0.05, 0], [0.13, 54], [0.25, -44], [0.37, 32], [0.49, -24], [0.61, 17], [0.73, -10.5], [0.84, 5.5], [0.93, -2], [1, 0]]),
+        0.09,
       ),
     ],
+    gelPhase: (t) => 8 * t,
   });
 }
 
 export function jellyWobble(ctx: BotContext): number {
-  const ms = kit.motion.gestureDuration(ctx, 'jelly-wobble', JELLY_MS, 400, 3000);
-  if (ctx.reduce) return kit.motion.reducedHop(ctx, ms);
-  ctx.hooks.act(ms);
-  kit.motion.runGesture(ctx, jellyWobbleDef(), ms);
-  gestureEffects(ctx, ms, { impacts: [{ at: 0.06 }] }); // el golpe
-  kit.eyeSeq(ctx, [
-    { transform: kit.S(1, 1), offset: 0 },
-    { transform: kit.S(1.05, 0.35), offset: 0.08 }, // el golpe: los cierra
-    { transform: kit.S(1.04, 1.1), offset: 0.2 },
-    { transform: kit.S(1, 0.9), offset: 0.4 },
-    { transform: kit.S(1, 1), offset: 0.7 },
-  ], ms);
-  boca(ctx, ms, 0.06, 'o', 0.25);
-  boca(ctx, ms, 0.4, 'smile', 0.2);
-  return ms;
+  return perform(ctx, 'jelly-wobble', jellyWobbleDef, {
+    ms: JELLY_MS,
+    min: 400,
+    max: 3000,
+    extras: (c, ms) => {
+      gestureEffects(c, ms, { impacts: [{ at: 0.05, big: true }] }); // el golpe
+      kit.eyeSeq(c, [
+        { transform: kit.S(1, 1), offset: 0 },
+        { transform: kit.S(1.1, 0.25), offset: 0.07 }, // el golpe: los cierra
+        { transform: kit.S(1.12, 1.35), offset: 0.18 }, // y los abre del susto
+        { transform: kit.S(1.05, 0.9), offset: 0.42 },
+        { transform: kit.S(1, 1.05), offset: 0.75 },
+        { transform: kit.S(1, 1), offset: 1 },
+      ], ms);
+      boca(c, ms, 0.06, 'o', 0.3);
+      boca(c, ms, 0.25, 'wide', 0.2);
+      boca(c, ms, 0.55, 'smile', 0.2);
+    },
+  });
 }
-
 // ── 10 · WAVE THROUGH BODY ────────────────────────────────────────────────────────────────────
 
 export const WAVE_MS = 1100;

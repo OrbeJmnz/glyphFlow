@@ -35,38 +35,41 @@ describe.each([
 describe('superBounce', () => {
   it('anticipa aplastándose, se estira al despegar y se aplasta fuerte al impactar', () => {
     const d = superBounceDef();
-    const a = at(d, 0.15);
-    expect(a.hopX * a.poseX).toBeGreaterThan(1.12);
-    expect(a.hopY * a.poseY).toBeLessThan(0.85);
-    const l = at(d, 0.26);
-    expect(l.hopX * l.poseX).toBeLessThan(0.92);
-    expect(l.hopY * l.poseY).toBeGreaterThan(1.15);
-    const i = at(d, 0.77);
-    expect(i.hopX * i.poseX).toBeGreaterThan(1.15);
-    expect(i.hopY * i.poseY).toBeLessThan(0.84);
+    // exagerado: se agacha apretado (0.2), se estira al máximo al despegar (0.29) y se aplasta a la mitad al impactar (0.73)
+    const a = at(d, 0.2);
+    expect(a.hopX * a.poseX).toBeGreaterThan(1.3);
+    expect(a.hopY * a.poseY).toBeLessThan(0.7);
+    const l = at(d, 0.29);
+    expect(l.hopX * l.poseX).toBeLessThan(0.8);
+    expect(l.hopY * l.poseY).toBeGreaterThan(1.3);
+    const i = at(d, 0.73);
+    expect(i.hopX * i.poseX).toBeGreaterThan(1.4);
+    expect(i.hopY * i.poseY).toBeLessThan(0.6);
   });
   it('sube mucho más que el flip y los rebotes pierden energía', () => {
     const d = superBounceDef();
     const f = frames(d, 400);
     const apex = Math.min(...f.map((x) => x.y));
-    expect(apex).toBeLessThan(-110);
+    expect(apex).toBeLessThan(-140);
     // alturas de los picos tras el impacto (t > 0.78)
     const picos: number[] = [];
     for (let i = 1; i < f.length - 1; i++) {
       if (i / 400 > 0.78 && f[i].y < f[i - 1].y && f[i].y <= f[i + 1].y && f[i].y < -2) picos.push(-f[i].y);
     }
-    expect(picos.length).toBe(2);
+    expect(picos.length).toBe(3); // exagerado: tres rebotes en vez de dos
     expect(picos[1] / picos[0]).toBeGreaterThan(0.3);
     expect(picos[1] / picos[0]).toBeLessThan(0.5);
+    expect(picos[2] / picos[1]).toBeGreaterThan(0.25);
+    expect(picos[2] / picos[1]).toBeLessThan(0.5);
   });
 });
 
 describe('stretchSnap', () => {
-  it('estira 1.2–1.3 con la base fija (todo en .hop) y rebota por debajo y por encima', () => {
+  it('estira 1.5–1.6 con la base fija (todo en .hop) y rebota por debajo y por encima', () => {
     const d = stretchSnapDef();
     const s = at(d, 0.44);
-    expect(s.hopY).toBeGreaterThan(1.2);
-    expect(s.hopY).toBeLessThan(1.3);
+    expect(s.hopY).toBeGreaterThan(1.5);
+    expect(s.hopY).toBeLessThan(1.6);
     expect(s.y).toBeCloseTo(0, 6);
     expect(s.poseY).toBeCloseTo(1, 9);
     const o = at(d, 0.6);
@@ -88,7 +91,8 @@ describe('scaredRecoil', () => {
     expect(r.y).toBeLessThan(-15);
     expect(r.hopX * r.poseX).toBeLessThan(0.95);
     expect(r.hopY * r.poseY).toBeGreaterThan(1.1);
-    const roll = frames(d, 600).filter((x, i) => i / 600 > 0.42 && i / 600 < 0.95).map((x) => x.roll);
+    // desde 0.49: el golpe inclina 6° (t = 0.44) y el temblor arranca en 10° (t = 0.5); es el temblor el que debe apagarse
+    const roll = frames(d, 600).filter((x, i) => i / 600 > 0.49 && i / 600 < 0.95).map((x) => x.roll);
     const maxima: number[] = [];
     for (let i = 1; i < roll.length - 1; i++) {
       const v = Math.abs(roll[i]);

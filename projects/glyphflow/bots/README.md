@@ -7,9 +7,9 @@ Cinco entry points, cada uno paga solo lo que se importa:
 
 | Entry | Qué trae | Peso (gzip, medido por `npm run bundle-check`) |
 | --- | --- | --- |
-| `glyphflow/bots` | el motor, el componente, las formas, `gfBotKit` | motor 49 KB · con una forma 57 KB · con `<gf-bot>` 65 KB |
-| `glyphflow/bots/extras` | los 16 sombreros con su física, los juguetes (`star`, `ball`, `cookie`) y las rutinas de `working`/`sleeping` | opt-in: con todo, motor y una forma suman ~83 KB |
-| `glyphflow/bots/gestures` | los 20 gestos físicos y el modo IA | +1.7 KB el primero que se use (cada gesto es un objeto suelto) |
+| `glyphflow/bots` | el motor, el componente, las formas, `gfBotKit` | motor 52 KB · con una forma 60 KB · con `<gf-bot>` 68 KB |
+| `glyphflow/bots/extras` | los 16 sombreros con su física, los juguetes (`star`, `ball`, `cookie`) y las rutinas de `working`/`sleeping` | opt-in: con todo, motor y una forma suman ~87 KB |
+| `glyphflow/bots/gestures` | los 20 gestos físicos y el modo IA | +7.7 KB el primero que se use (trae la partitura, la sombra y los efectos); ~+0.3 KB cada uno de los demás (cada gesto es un objeto suelto) |
 | `glyphflow/bots/ai` | `bindAgent` y los adaptadores del Vercel AI SDK y de Anthropic | 0.64 KB; sin dependencias (lee los eventos de forma estructural) |
 | `glyphflow` | los iconos | independiente: bots e iconos no se arrastran (lo vigila `bundle-check`) |
 
@@ -244,10 +244,10 @@ Cada uno se compone con las primitivas de movimiento; ninguno es `translate + ro
 | Gesto | `id` CSS | ms | Qué hace |
 | --- | --- | --- | --- |
 | `frontFlip` | `flip` | 1000 | mortal frontal EN 3D: la cabeza pasa hacia delante y el bot se acerca a quien mira; cuerpo rígido en el aire, con flechas y rayos |
-| `superBounce` | `super-bounce` | 1500 | se comprime, sale disparado, dos rebotes que pierden ~60 % |
-| `stretchSnap` | `stretch-snap` | 700 | se estira como chicle y chasquea |
-| `scaredRecoil` | `scared-recoil` | 900 | susto: los ojos reaccionan antes que el cuerpo |
-| `jellyWobble` | `jelly-wobble` | 1000 | golpe lateral: la onda de gel baja por el cuerpo |
+| `superBounce` | `super-bounce` | 1900 | se agacha apretado, sale disparado, ingravidez en la cima, cuadro congelado en el golpe y tres rebotes |
+| `stretchSnap` | `stretch-snap` | 1100 | se estira como chicle hasta temblar y chasquea pasándose de largo |
+| `scaredRecoil` | `scared-recoil` | 1400 | susto: los ojos saltan antes que el cuerpo, tirita en el aire y cae temblando |
+| `jellyWobble` | `jelly-wobble` | 1400 | golpe lateral: la onda de gel baja por el cuerpo y tarda en irse |
 | `waveThroughBody` | `wave-through-body` | 1100 | una onda cruza la silueta; el centro no se mueve |
 | `tornadoSpin` | `tornado-spin` | 1300 | giro cada vez más rápido, cabeza ancha y base estrecha |
 | `inflateRelease` | `inflate-release` | 1200 | se infla como un globo de gel y suelta el aire |
@@ -266,6 +266,23 @@ Cada uno se compone con las primitivas de movimiento; ninguno es `translate + ro
 
 `landingPose(ctx, ms, 'happy' | 'proud' | 'dizzy' | 'surprised')` y `withLanding(gesto, pose)` encadenan una cara de
 aterrizaje tras cualquier gesto que devuelva su duración.
+
+### Estilo por defecto: exagerado
+
+Los gestos `superBounce`, `stretchSnap`, `scaredRecoil` y `jellyWobble`, las expresiones `happy`, `surprised`, `thinking`, `sad` y `celebrate`, y las
+24 variantes de las seis rutinas de trabajo (pensar, analizar, escribir, crear, planear y cargar) son **exagerados**. Eso no es `intensity`: la intensidad escala los
+números de la misma partitura; aquí cambia la coreografía.
+
+- **Anticipación**: el cuerpo se comprime (a veces después de subir un pelo) antes de la reacción, y por eso la reacción se lee.
+- **Squash y stretch** extremos con el volumen casi constante: lo que se estira a lo alto se estrecha.
+- **Tiempo**: lo que debe leerse se sostiene (ingravidez en la cima, un cuadro congelado en el golpe, la tensión antes del chasquido).
+- **Más rebotes**, que pierden fuerza despacio, y **seguimiento tardío**: la falda, el gel y la cizalla llegan después del cuerpo.
+- **La cara también exagera**: ojos de dibujo animado y bocas que cambian a media escena. Cuando la mirada se mueve, la cara entera (ojos, mejillas y boca) se desliza junta.
+- En las **rutinas de trabajo**, una tensión antes del remate (el cuerpo se hincha y se calienta) y un remate que se pasa de largo (ojos enormes, destello, chispas y un brinco más alto). Cada una dura 5.4 s (`RUTINA_MS`); las de sueño siguen en 4.7 s.
+
+Duran más que antes (p. ej. `superBounce` pasa de 1.5 s a 1.9 s, `--gf-bot-super-bounce-duration` los ajusta como siempre) y el salto sube más (150 u en vez de 120), así que un
+contenedor con `overflow: hidden` pegado al bot puede recortarlos. Para un bot discreto en una interfaz densa baja `intensity`. El resto de los gestos y expresiones
+(`wink`, `curious`, `excited`, `sick`, `disgust`…) conserva por ahora su coreografía original.
 
 ## Modo IA
 

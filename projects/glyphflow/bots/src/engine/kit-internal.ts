@@ -21,3 +21,5 @@ export { blink, peek } from './eyes';
 export { loop } from './timing';
 export { clamp01, easeInOut } from './math';
 export { nodYes } from './gestures';
+// La cara entera que se desliza, la tensión y el remate de las rutinas de trabajo exageradas (ver `work-fx.ts`).
+export { payoffX, popX, pump, slideFace, sweatDrop } from './work-fx';

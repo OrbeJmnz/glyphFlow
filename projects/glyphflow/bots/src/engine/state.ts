@@ -22,6 +22,8 @@ import { interruptRun } from './lifecycle';
   const SALIDA_MS = 160;
   /** Cuánto se espera tras un gesto antes de reanudar la rutina que pausó (la cola del gesto ya asentó la pose). */
   export const REANUDA_MS = 150;
+  /** Cuánto dura cada rutina de TRABAJO antes de pasar a la siguiente. Las exageradas llegan a 5.3 s (la más larga, «corrigiendo»): con menos se cortarían. Las de sueño siguen en 4.7 s. */
+  export const RUTINA_MS = 5400;
 
   /** Un nodo que SALE (efecto de una rutina): se desvanece y se quita. Con respaldo por si la animación no llega a terminar (pestaña oculta, sin WAAPI). */
   function disolver(n: Element) {
@@ -130,7 +132,7 @@ import { interruptRun } from './lifecycle';
     } else if (ctx.routines) label = ctx.routines.play(ctx, st, name);
     else { sinRutinas(ctx, st); return; }
     ctx.opts.onRoutine?.(ctx.state, label);
-    later(ctx, () => nextRoutine(ctx), name === 'bubble' ? 4000 : 4700);
+    later(ctx, () => nextRoutine(ctx), name === 'bubble' ? 4000 : st === 'working' ? RUTINA_MS : 4700);
   }
 
 

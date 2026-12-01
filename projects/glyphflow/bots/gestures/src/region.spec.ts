@@ -107,7 +107,7 @@ describe('jellyWobble', () => {
     expect(picos.length).toBeGreaterThanOrEqual(4);
     for (let i = 1; i < picos.length; i++) expect(picos[i]).toBeLessThan(picos[i - 1]);
     expect(f.lag).toBeGreaterThanOrEqual(0.02);
-    expect(f.lag).toBeLessThanOrEqual(0.05);
+    expect(f.lag).toBeLessThanOrEqual(0.1); // exagerado: la base responde ~125 ms después de la cabeza (antes ~50)
   });
 });
 

@@ -61,8 +61,8 @@ describe('glyphflow/bots · emociones', () => {
   });
 
   const DURACION: [string, (c: BotContext) => void, number][] = [
-    ['neutral', neutral, 900], ['happy', happy, 1300], ['excited', excited, 1500], ['curious', curious, 1700],
-    ['thinking', thinking, 2000], ['surprised', surprised, 1300], ['celebrate', celebrate, 1900], ['cheer', cheer, 1300],
+    ['neutral', neutral, 900], ['happy', happy, 1800], ['excited', excited, 1500], ['curious', curious, 1700],
+    ['thinking', thinking, 2800], ['surprised', surprised, 2000], ['celebrate', celebrate, 2800], ['cheer', cheer, 1300],
     ['wave', wave, 1500],
   ];
   for (const [nombre, fn, ms] of DURACION) {
@@ -86,7 +86,7 @@ describe('glyphflow/bots · emociones', () => {
     expect(mouthOn(ctx)).toBe('wide');
     expect(calls.some((c) => c.node === ctx.fe.happy[0])).toBe(true);
     expect(ctx.svg.style.getPropertyValue('--mood')).toBe('#FFC94D');
-    vi.advanceTimersByTime(1200);
+    vi.advanceTimersByTime(1700); // la boca ancha dura 1.6 s (exagerado)
     expect(mouthOn(ctx)).toBe('pill');
   });
 
@@ -130,12 +130,12 @@ describe('glyphflow/bots · emociones', () => {
     expect(mouthOn(ctx)).toBe('o');
   });
 
-  it('celebrate lanza diez chispas, brilla el sombrero y se pone radiante', () => {
+  it('celebrate lanza cuatro ráfagas de seis chispas, brilla el sombrero y se pone radiante', () => {
     const { ctx } = bot();
     setHat(ctx, 'topHat');
     celebrate(ctx);
-    vi.advanceTimersByTime(260 + 9 * 20);
-    expect(ctx.el.z.querySelectorAll('path').length).toBe(10);
+    vi.advanceTimersByTime(1400 + 50); // las ráfagas salen a 0.3, 0.64, 1.0 y 1.4 s
+    expect(ctx.el.z.querySelectorAll('path').length).toBe(24);
     expect(mouthOn(ctx)).toBe('open');
   });
 
