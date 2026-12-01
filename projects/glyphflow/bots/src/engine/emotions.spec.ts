@@ -61,9 +61,9 @@ describe('glyphflow/bots · emociones', () => {
   });
 
   const DURACION: [string, (c: BotContext) => void, number][] = [
-    ['neutral', neutral, 900], ['happy', happy, 1800], ['excited', excited, 1500], ['curious', curious, 1700],
-    ['thinking', thinking, 2800], ['surprised', surprised, 2000], ['celebrate', celebrate, 2800], ['cheer', cheer, 1300],
-    ['wave', wave, 1500],
+    ['neutral', neutral, 900], ['happy', happy, 1800], ['excited', excited, 2200], ['curious', curious, 2500],
+    ['thinking', thinking, 2800], ['surprised', surprised, 2000], ['celebrate', celebrate, 2800], ['cheer', cheer, 2000],
+    ['wave', wave, 2300],
   ];
   for (const [nombre, fn, ms] of DURACION) {
     it(`${nombre}: avisa por ${ms} ms y corre entera sin tronar`, () => {
@@ -90,16 +90,24 @@ describe('glyphflow/bots · emociones', () => {
     expect(mouthOn(ctx)).toBe('pill');
   });
 
-  it('excited da tres saltos cada vez más cortos', () => {
+  it('excited da cinco saltos cada vez más bajos (exagerado: tres antes)', () => {
     const { ctx } = bot();
     const calls = stubAnimations();
     excited(ctx);
-    const saltos = () => calls.filter((c) => c.node === ctx.el.hop).length;
-    expect(saltos()).toBe(1);
-    vi.advanceTimersByTime(420);
-    expect(saltos()).toBe(2);
+    const saltos = () => calls.filter((c) => c.node === ctx.el.hop);
+    expect(saltos().length).toBe(0); // se agacha primero: el primer salto sale a los 120 ms
+    vi.advanceTimersByTime(130);
+    expect(saltos().length).toBe(1);
     vi.advanceTimersByTime(400);
-    expect(saltos()).toBe(3);
+    expect(saltos().length).toBe(2);
+    vi.advanceTimersByTime(380);
+    expect(saltos().length).toBe(3);
+    vi.advanceTimersByTime(350);
+    expect(saltos().length).toBe(4);
+    vi.advanceTimersByTime(300);
+    expect(saltos().length).toBe(5);
+    const alturas = saltos().map((c) => Number(/translateY\(-(\d+)px\)/.exec(String(c.frames[2]['transform']))?.[1]));
+    expect(alturas).toEqual([38, 30, 22, 14, 8]);
   });
 
   it('curious abre un ojo más que el otro (el robot, medio ojo)', () => {
@@ -107,7 +115,7 @@ describe('glyphflow/bots · emociones', () => {
     const calls = stubAnimations();
     curious(ctx);
     expect(mouthOn(ctx)).toBe('o');
-    expect(calls.filter((c) => ctx.fe.eyeList.includes(c.node as SVGElement)).map((c) => c.frames[1]['transform'])).toEqual(['scale(1.12,1.14)', 'scale(1,0.78)']);
+    expect(calls.filter((c) => ctx.fe.eyeList.includes(c.node as SVGElement)).map((c) => c.frames[1]['transform'])).toEqual(['scale(1.3,1.36)', 'scale(1,0.6)']);
     const r = bot({ shape: makeRobot(cubeShape) });
     const llamadas = stubAnimations();
     curious(r.ctx);

@@ -7,9 +7,9 @@ Cinco entry points, cada uno paga solo lo que se importa:
 
 | Entry | Qué trae | Peso (gzip, medido por `npm run bundle-check`) |
 | --- | --- | --- |
-| `glyphflow/bots` | el motor, el componente, las formas, `gfBotKit` | motor 52 KB · con una forma 60 KB · con `<gf-bot>` 68 KB |
-| `glyphflow/bots/extras` | los 16 sombreros con su física, los juguetes (`star`, `ball`, `cookie`) y las rutinas de `working`/`sleeping` | opt-in: con todo, motor y una forma suman ~87 KB |
-| `glyphflow/bots/gestures` | los 20 gestos físicos y el modo IA | +7.7 KB el primero que se use (trae la partitura, la sombra y los efectos); ~+0.3 KB cada uno de los demás (cada gesto es un objeto suelto) |
+| `glyphflow/bots` | el motor, el componente, las formas, `gfBotKit` | motor 53 KB · con una forma 61 KB · con `<gf-bot>` 69 KB |
+| `glyphflow/bots/extras` | los 16 sombreros con su física, los juguetes (`star`, `ball`, `cookie`) y las rutinas de `working`/`sleeping` | opt-in: con todo, motor y una forma suman ~88 KB |
+| `glyphflow/bots/gestures` | los 20 gestos físicos y el modo IA | +7.6 KB el primero que se use (trae la partitura, la sombra y los efectos); ~+0.3 KB cada uno de los demás (cada gesto es un objeto suelto) |
 | `glyphflow/bots/ai` | `bindAgent` y los adaptadores del Vercel AI SDK y de Anthropic | 0.64 KB; sin dependencias (lee los eventos de forma estructural) |
 | `glyphflow` | los iconos | independiente: bots e iconos no se arrastran (lo vigila `bundle-check`) |
 
@@ -269,8 +269,10 @@ aterrizaje tras cualquier gesto que devuelva su duración.
 
 ### Estilo por defecto: exagerado
 
-Los gestos `superBounce`, `stretchSnap`, `scaredRecoil` y `jellyWobble`, las expresiones `happy`, `surprised`, `thinking`, `sad` y `celebrate`, y las
-24 variantes de las seis rutinas de trabajo (pensar, analizar, escribir, crear, planear y cargar) son **exagerados**. Eso no es `intensity`: la intensidad escala los
+Los gestos `superBounce`, `stretchSnap`, `scaredRecoil` y `jellyWobble`; **todas las expresiones** (`happy`, `excited`, `curious`, `thinking`,
+`surprised`, `celebrate`, `cheer`, `wave`, `nodYes`, `shakeNo`, `wink`, `surprise`, `dance`, `dizzy`, `angry`, `sad`, `sick`, `disgust`, `fear` y `bored`); las
+24 variantes de las seis rutinas de trabajo (pensar, analizar, escribir, crear, planear y cargar); las 9 rutinas de sueño; y los cierres `done` y `error`
+del modo IA son **exagerados**. Eso no es `intensity`: la intensidad escala los
 números de la misma partitura; aquí cambia la coreografía.
 
 - **Anticipación**: el cuerpo se comprime (a veces después de subir un pelo) antes de la reacción, y por eso la reacción se lee.
@@ -281,8 +283,8 @@ números de la misma partitura; aquí cambia la coreografía.
 - En las **rutinas de trabajo**, una tensión antes del remate (el cuerpo se hincha y se calienta) y un remate que se pasa de largo (ojos enormes, destello, chispas y un brinco más alto). Cada una dura 5.4 s (`RUTINA_MS`); las de sueño siguen en 4.7 s.
 
 Duran más que antes (p. ej. `superBounce` pasa de 1.5 s a 1.9 s, `--gf-bot-super-bounce-duration` los ajusta como siempre) y el salto sube más (150 u en vez de 120), así que un
-contenedor con `overflow: hidden` pegado al bot puede recortarlos. Para un bot discreto en una interfaz densa baja `intensity`. El resto de los gestos y expresiones
-(`wink`, `curious`, `excited`, `sick`, `disgust`…) conserva por ahora su coreografía original.
+contenedor con `overflow: hidden` pegado al bot puede recortarlos. Para un bot discreto en una interfaz densa baja `intensity`. Los otros 16 gestos físicos
+(`frontFlip`, `backflip`, `doubleFlip`…), `neutral` y los movimientos básicos (`hop`, `turn`…) conservan por ahora su coreografía original.
 
 ## Modo IA
 

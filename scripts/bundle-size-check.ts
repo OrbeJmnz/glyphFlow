@@ -162,7 +162,7 @@ const CASES = [
     // 2026-10-07 (2): 58 -> 50. Las rutinas de `working` y `sleeping` salieron a `routinesExtra` (el motor bajó de 55.9 a 45.6KB), salvo las 3
     // que usan las escenas del modo IA (thinking, analyzing, loading, con sus variantes): +3.4KB, para que `bot.agent()` se vea bien sin extras.
     // 2026-10-16: +0.5. Las rutinas del agente ya no se cortan de golpe al cambiar de paso (se funden al salir, se reanudan sin hueco largo y cada paso repite SU variante): +0.47KB en el motor.
-    maxGzipBytes: 52.5 * 1024, // 2026-12-01: sube por las exageraciones por defecto (decisión de Orbe: el tamaño no frena, bots e iconos se instalan por separado): 50.5 -> 52.5 (medido 51.95), las expresiones y las rutinas del motor pesan +1.9KB
+    maxGzipBytes: 53.6 * 1024, // 2026-12-01 (2): 52.5 -> 53.6 (medido 53.06), las expresiones, los gestos de expresion y las rutinas de sueno exagerados
     optimizadorAngular: true,
   },
   {
@@ -172,7 +172,7 @@ const CASES = [
     // propiedad a nivel de módulo: `d: CAT.body` arrastraba la forma entera al caso de solo estados).
     filaReadme: null as string | null,
     entry: `import { createBot, catShape } from '${FESM_BOTS.replace(/\\/g, '/')}'; console.log(createBot, catShape);`,
-    maxGzipBytes: 60 * 1024, // 2026-12-01: 58 -> 60 (medido 59.53), por lo mismo que el motor
+    maxGzipBytes: 61.2 * 1024, // 2026-12-01 (2): 60 -> 61.2 (medido 60.63), por lo mismo que el motor
     optimizadorAngular: true,
   },
   {
@@ -190,7 +190,7 @@ const CASES = [
     // 2026-10-06: 83 -> 84. El ciclo de vida de los gestos (handle, politicas, cola, bolsa de timers propia) cuesta +0.55KB
     // en el motor y se paga en todo caso que lo use; el techo del motor sigue en 70 (medido 69.6).
     // 2026-10-16: +0.5. Las rutinas del agente ya no se cortan de golpe al cambiar de paso (se funden al salir, se reanudan sin hueco largo y cada paso repite SU variante): +0.47KB en el motor.
-    maxGzipBytes: 67.7 * 1024, // 2026-12-01: 65.5 -> 67.7 (medido 67.19), por lo mismo
+    maxGzipBytes: 68.8 * 1024, // 2026-12-01 (2): 67.7 -> 68.8 (medido 68.27), por lo mismo
     optimizadorAngular: true,
   },
   {
@@ -200,7 +200,7 @@ const CASES = [
     filaReadme: null as string | null,
     aliasBots: true,
     entry: `import { createBot, catShape } from '${FESM_BOTS.replace(/\\/g, '/')}'; import { superBounce, jellyWobble } from '${FESM_GESTURES.replace(/\\/g, '/')}'; console.log(createBot, catShape, superBounce, jellyWobble);`,
-    maxGzipBytes: 68 * 1024, // 2026-12-01: 67 -> 68 (medido 67.49)
+    maxGzipBytes: 69.1 * 1024, // 2026-12-01 (2): 68 -> 69.1 (medido 68.56), por lo mismo
     optimizadorAngular: true,
   },
   {
@@ -214,7 +214,7 @@ const CASES = [
     // Medido 82.0: quien pide TODO paga unos 5KB MÁS que antes de separar (77.2), porque el entry no comparte diccionario de
     // compresión con el motor y llama a sus piezas por `gfBotKit`. Es el precio de que el resto pague 13.7KB menos.
     // 2026-10-16: +0.5. Las rutinas del agente ya no se cortan de golpe al cambiar de paso (se funden al salir, se reanudan sin hueco largo y cada paso repite SU variante): +0.47KB en el motor. Medido 84.3.
-    maxGzipBytes: 87.4 * 1024, // 2026-12-01: 85 -> 87.4 (medido 86.81): las seis rutinas de trabajo exageradas viven en los extras
+    maxGzipBytes: 88.7 * 1024, // 2026-12-01 (2): 87.4 -> 88.7 (medido 88.16), las rutinas de trabajo y de sueno exageradas viven en los extras
     optimizadorAngular: true,
   },
   {
@@ -226,7 +226,7 @@ const CASES = [
     entry: `import { createBot, catShape } from '${FESM_BOTS.replace(/\\/g, '/')}'; import { createHatsExtra, hatWizard } from '${FESM_EXTRAS.replace(/\\/g, '/')}'; console.log(createBot, catShape, createHatsExtra({ wizard: hatWizard }));`,
     // Medido 2026-10-07: la maquinaria de sombreros (física, accesorios, sombra) cuesta ~7.4KB y es fija, sea un sombrero propio o de serie; cada sombrero
     // suelto suma poco (el mago, ~1.4KB) y los otros 15 suman ~5.4KB que NO se pagan. Verificado también por contenido: con `hatWizard` solo entra «Wizard».
-    maxGzipBytes: 68.6 * 1024, // 2026-12-01: 66.5 -> 68.6 (medido 68.07)
+    maxGzipBytes: 69.7 * 1024, // 2026-12-01 (2): 68.6 -> 69.7 (medido 69.12), por lo mismo
     optimizadorAngular: true,
   },
   {
@@ -244,7 +244,7 @@ const CASES = [
     // componente a propósito: un solo import y funciona) más el motor y una forma. Medido el 2026-10-02.
     filaReadme: null as string | null,
     entry: `import { GfBotComponent, catShape } from '${FESM_BOTS.replace(/\\/g, '/')}'; console.log(GfBotComponent, catShape);`,
-    maxGzipBytes: 68.2 * 1024, // 2026-12-01: 66 -> 68.2 (medido 67.71)
+    maxGzipBytes: 69.3 * 1024, // 2026-12-01 (2): 68.2 -> 69.3 (medido 68.78), por lo mismo
     optimizadorAngular: true,
   },
 ];

@@ -154,11 +154,11 @@ export const EXPRESIONES: readonly ExpresionInfo[] = [
  * son diferencias contra «motor y una forma»; `gestoExtra`, el costo de un segundo gesto sobre el primero.
  */
 export const PESOS = {
-  motor: 52.0,
-  conForma: 59.5,
-  conComponente: 67.7,
-  primerGesto: 7.7,
+  motor: 53.1,
+  conForma: 60.6,
+  conComponente: 68.8,
+  primerGesto: 7.6,
   gestoExtra: 0.3,
-  todosExtras: 27.3,
+  todosExtras: 27.5,
   adaptadoresIa: 0.6,
 } as const;

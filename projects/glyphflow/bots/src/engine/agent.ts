@@ -164,11 +164,11 @@ function finish(ctx: BotContext): void {
   // Un gesto de `onAgentEvent` (un flip, por ejemplo) ya hace el festejo: sin su propio brinco ni cara feliz encima.
   ctx.closing = true;
   const g = ctx.hooks.agentReact('done');
-  if (!g) nod(ctx, 0.18);
+  if (!g) nod(ctx, 0.3);
   later(ctx, () => {
-    flash(ctx, 0.28, 800, '#9CFFB8');
+    flash(ctx, 0.45, 900, '#9CFFB8');
     if (!g) {
-      miniHop(ctx, 24);
+      miniHop(ctx, 40);
       swapEyes(ctx, 'happy', 900);
     }
   }, 250);
@@ -187,21 +187,21 @@ function oops(ctx: BotContext): void {
   ctx.closing = true;
   const g = ctx.hooks.agentReact('error');
   const top = headTop(ctx);
-  const t = mk(ctx, 'text', { x: 100, y: top - 8, class: 'qmark qmark-err', 'text-anchor': 'middle', 'font-size': 28 });
+  const t = mk(ctx, 'text', { x: 100, y: top - 8, class: 'qmark qmark-err', 'text-anchor': 'middle', 'font-size': 44 });
   t.textContent = '!';
   t.style.transformOrigin = `100px ${top - 16}px`;
-  t.animate([{ transform: S(0), opacity: 0 }, { transform: S(1.3), opacity: 1, offset: 0.2 }, { transform: S(1), opacity: 1, offset: 0.75 }, { transform: S(1), opacity: 0 }], { duration: 1300, fill: 'forwards' });
+  t.animate([{ transform: S(0), opacity: 0 }, { transform: S(1.6), opacity: 1, offset: 0.2 }, { transform: S(1), opacity: 1, offset: 0.75 }, { transform: S(1), opacity: 0 }], { duration: 1300, fill: 'forwards' });
   showFor(ctx, ctx.fe.browA, 1500);
   if (!g) {
     swapEyes(ctx, (FACES[faceOf(ctx, ctx.shape)] as GfBotFaceStyle).cross || isRobot(ctx) ? 'cross' : 'squeeze', 900);
     expr(ctx, 'error', 1300); // ojos en X (las formas con cara de pantalla ya los hacen con su propio ojo)
     later(ctx, () => holdEyes(ctx, S(1, 0.7), 800), 650);
-    tremble(ctx, 460, 2.4, 34);
+    tremble(ctx, 700, 4.5, 34);
   }
-  mood(ctx, '#FF3B3B', [{ opacity: 0 }, { opacity: 0.36, offset: 0.15 }, { opacity: 0.12, offset: 0.5 }, { opacity: 0 }], 1100);
+  mood(ctx, '#FF3B3B', [{ opacity: 0 }, { opacity: 0.55, offset: 0.15 }, { opacity: 0.2, offset: 0.5 }, { opacity: 0 }], 1100);
   if (!g) {
-    animatePose(ctx, (u) => ({ yaw: 0.38 * Math.sin(TAU * 2 * u) * (1 - u) }), 1000);
-    later(ctx, () => play(ctx, ctx.el.breath, [{}, { transform: S(1.04, 0.94), offset: 0.4 }, { transform: S(1) }], { duration: 700 }), 1100); // suspiro de frustración
+    animatePose(ctx, (u) => ({ yaw: 0.7 * Math.sin(TAU * 2 * u) * (1 - u) }), 1000);
+    later(ctx, () => play(ctx, ctx.el.breath, [{}, { transform: S(1.1, 0.9), offset: 0.4 }, { transform: S(1) }], { duration: 700 }), 1100); // suspiro de frustración
   }
   cierraEn(ctx, Math.max(1900, g + 200));
 }

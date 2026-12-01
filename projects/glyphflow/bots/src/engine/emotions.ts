@@ -4,12 +4,12 @@ import { animatePose, setPose } from './pose-motion';
 import { baseFor, baseRoll } from './base-pose';
 import { blink, eyeSeq, swapEyes } from './eyes';
 import { expr } from './kawaii';
-import { airArc, antenna, antTip, antWiggle, flushCheeks, glow, headTop, holdEyes, isRobot, miniHop, mk, pick, showFor, slow, spark, SPARK_COLORS } from './actions';
-import { S, TAU, clamp01 } from './math';
+import { airArc, antenna, antTip, antWiggle, flushCheeks, glow, headTop, holdEyes, isRobot, miniHop, mk, pick, showFor, spark, SPARK_COLORS } from './actions';
+import { clamp01, S, TAU } from './math';
 import { later, play } from './timing';
 import { flash } from './light';
 import { smoothstep } from './track';
-import { slideFace, sweatDrop } from './work-fx';
+import { popX, slideFace, sweatDrop } from './work-fx';
 import { type BotContext } from './context';
 
 
@@ -40,18 +40,49 @@ import { type BotContext } from './context';
     flash(ctx, 0.2, 700, '#FFD35A');
   }
 
-  export function excited(ctx: BotContext) {
-    ctx.hooks.act(1500); glow(ctx, '#FF7FD0', .24, 1500); holdEyes(ctx, S(1.18,1.22), 1400); setMouth(ctx, 'open', 1400); flushCheeks(ctx, 1400);
-    miniHop(ctx, 18); later(ctx, () => miniHop(ctx, 14), 420, ctx.lookTimers); later(ctx, () => miniHop(ctx, 10), 820, ctx.lookTimers);
-    antWiggle(ctx, 1400, 20, 160); antTip(ctx, 500); flash(ctx, .18, 700);
+  const EXCITED_MS = 2200;
+  /** Se agacha, sale rebotando cinco veces cada vez más bajito, con los ojos que se le salen en cada aterrizaje y chispas. */
+  export function excited(ctx: BotContext): void {
+    const d = EXCITED_MS;
+    ctx.hooks.act(d);
+    glow(ctx, '#FF7FD0', 0.38, d - 100);
+    holdEyes(ctx, S(1.38, 1.46), d - 300);
+    setMouth(ctx, 'open', d - 300);
+    flushCheeks(ctx, d - 300);
+    play(ctx, ctx.el.breath, [{}, { transform: S(1.16, 0.84), offset: 0.06 }, { transform: S(0.88, 1.16), offset: 0.14 }, { transform: S(1.1, 0.92), offset: 0.3 }, { transform: S(0.96, 1.04), offset: 0.5 }, { transform: S(1) }], { duration: 1200 });
+    [[120, 38], [520, 30], [900, 22], [1250, 14], [1550, 8]].forEach(([t, h]) => {
+      later(ctx, () => miniHop(ctx, h), t, ctx.lookTimers);
+      later(ctx, () => eyeSeq(ctx, [{ transform: S(1.38, 1.46) }, { transform: S(1.6, 1.7), offset: 0.4 }, { transform: S(1.38, 1.46) }], 260), t + 300, ctx.lookTimers);
+    });
+    animatePose(ctx, (u) => ({ roll: baseRoll(ctx) + 10 * Math.sin(TAU * 3 * u) * (1 - u * 0.6) }), d - 300);
+    antWiggle(ctx, d - 300, 26, 140);
+    antTip(ctx, 500, 2.2);
+    flash(ctx, 0.3, 900, '#FF7FD0');
+    [300, 700, 1100].forEach((t) => later(ctx, () => { for (let i = 0; i < 4; i++) spark(ctx, headTop(ctx), true); }, t, ctx.lookTimers));
   }
 
-  export function curious(ctx: BotContext) {   // ladea la cabeza, un ojo más abierto que el otro, boquita en "o"
-    ctx.hooks.act(1700); glow(ctx, '#7FE0FF', .16, 1700); holdEyes(ctx, S(1.12,1.14), 1600, [0]);
-    if (isRobot(ctx)) swapEyes(ctx, 'half', 1600, [1]); else holdEyes(ctx, S(1,.78), 1600, [1]);
-    setMouth(ctx, 'o', 1600);
-    animatePose(ctx, u => { const e = Math.sin(Math.PI * clamp01(u / .9)); return { roll: baseRoll(ctx) + 11 * e, yaw: .28 * e, pitch: -.08 * e }; }, 1700);
-    antenna(ctx, [{ transform:'rotate(0deg)' }, { transform:'rotate(22deg)', offset:.25 }, { transform:'rotate(22deg)', offset:.8 }, { transform:'rotate(0deg)' }], 1700);
+  const CURIOUS_MS = 2500;
+  /** Ladea la cabeza casi hasta el hombro con sobrepaso, un ojo enorme y el otro entrecerrado, y le brota un «?». */
+  export function curious(ctx: BotContext): void {
+    const d = CURIOUS_MS;
+    ctx.hooks.act(d);
+    glow(ctx, '#7FE0FF', 0.28, d);
+    holdEyes(ctx, S(1.3, 1.36), d - 200, [0]);
+    if (isRobot(ctx)) swapEyes(ctx, 'half', d - 200, [1]);
+    else holdEyes(ctx, S(1, 0.6), d - 200, [1]);
+    setMouth(ctx, 'o', d - 300);
+    animatePose(ctx, (u) => {
+      const e = Math.sin(Math.PI * clamp01(u / 0.9)) * (1 + 0.25 * Math.sin(TAU * 2 * u) * (1 - u));
+      return { roll: baseRoll(ctx) + 22 * e, yaw: 0.5 * e, pitch: -0.16 * e };
+    }, d);
+    antenna(ctx, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(40deg)', offset: 0.25 }, { transform: 'rotate(40deg)', offset: 0.8 }, { transform: 'rotate(0deg)' }], d);
+    play(ctx, ctx.el.breath, [{}, { transform: S(0.97, 1.05), offset: 0.25 }, { transform: S(0.97, 1.05), offset: 0.75 }, { transform: S(1) }], { duration: d - 200, easing: 'ease-in-out' });
+    later(ctx, () => {
+      const t = headTop(ctx), q = mk(ctx, 'text', { x: 144, y: t - 6, class: 'qmark', 'text-anchor': 'middle', 'font-size': 34 });
+      q.textContent = '?';
+      popX(q, 144, t - 14, 1.7, 480);
+      q.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' });
+    }, 500, ctx.lookTimers);
   }
 
   const THINK_MS = 2800;
@@ -129,15 +160,30 @@ import { type BotContext } from './context';
   }
 
 
-  export function cheer(ctx: BotContext) {   // contento: se infla, ojos ^ ^ y rebota dos veces
-    ctx.hooks.act(1300); glow(ctx, '#FFD27A', .22, 1300);
-    swapEyes(ctx, 'happy', 1300);
-    flash(ctx, .22, 1100, '#FFD27A');   // se pone "radiante"
-    play(ctx, ctx.el.breath, [{}, { transform:S(1.08,.92), offset:.2 }, { transform:S(.95,1.06), offset:.4 }, { transform:S(1.05,.95), offset:.6 }, { transform:S(1) }],
-      { duration:900 * slow(ctx), easing:'ease-in-out' });
-    animatePose(ctx, u => ({ roll: 7 * Math.sin(TAU * 1.5 * u) * (1 - u), pitch: -.15 * Math.sin(Math.PI * u) }), 1300);
-    later(ctx, () => miniHop(ctx, 18), 320, ctx.lookTimers);
-    later(ctx, () => miniHop(ctx, 12), 820, ctx.lookTimers);
+  const CHEER_MS = 2000;
+  /** Se infla y se desinfla cuatro veces, rebota tres veces cada vez más bajo, con destellos y el cuerpo meneándose. */
+  export function cheer(ctx: BotContext): void {
+    const d = CHEER_MS;
+    ctx.hooks.act(d);
+    glow(ctx, '#FFD27A', 0.38, d - 100);
+    swapEyes(ctx, 'happy', d - 200);
+    flash(ctx, 0.4, 1300, '#FFD27A');
+    play(ctx, ctx.el.breath, [{}, { transform: S(1.18, 0.82), offset: 0.15 }, { transform: S(0.88, 1.14), offset: 0.3 }, { transform: S(1.12, 0.9), offset: 0.45 }, { transform: S(0.94, 1.08), offset: 0.6 }, { transform: S(1.06, 0.95), offset: 0.75 }, { transform: S(1) }], { duration: 1500, easing: 'ease-in-out' });
+    animatePose(ctx, (u) => ({ roll: 15 * Math.sin(TAU * 1.5 * u) * (1 - u), pitch: -0.2 * Math.sin(Math.PI * u) }), d - 200);
+    [[320, 36], [820, 24], [1250, 12]].forEach(([t, h]) => later(ctx, () => miniHop(ctx, h), t, ctx.lookTimers));
+    [250, 800].forEach((t) => later(ctx, () => { for (let i = 0; i < 4; i++) spark(ctx, headTop(ctx), true); }, t, ctx.lookTimers));
+    antWiggle(ctx, d - 300, 22, 200);
   }
 
-  export function wave(ctx: BotContext) { ctx.hooks.act(1500); expr(ctx, 'happy', 1500); animatePose(ctx, u => ({ roll: baseRoll(ctx) + 7 * Math.sin(TAU * 1.5 * u) * (1 - u) }), 1400); if (ctx.shape.id !== 'octopus') miniHop(ctx, 8); }
+  const WAVE_MS = 2300;
+  /** Se mece de lado a lado dos veces y media, con brinco, cara feliz y chispas: un saludo con todo el cuerpo. */
+  export function wave(ctx: BotContext): void {
+    const d = WAVE_MS;
+    ctx.hooks.act(d);
+    expr(ctx, 'happy', d);
+    animatePose(ctx, (u) => ({ roll: baseRoll(ctx) + 18 * Math.sin(TAU * 2.5 * u) * (1 - u * 0.7), yaw: 0.25 * Math.sin(TAU * 2.5 * u + 1.2) * (1 - u) }), d - 100);
+    play(ctx, ctx.el.breath, [{}, { transform: S(1.1, 0.9), offset: 0.1 }, { transform: S(0.94, 1.08), offset: 0.3 }, { transform: S(1.06, 0.95), offset: 0.55 }, { transform: S(1) }], { duration: 1500, easing: 'ease-in-out' });
+    if (ctx.shape.id !== 'octopus') { later(ctx, () => miniHop(ctx, 18), 120, ctx.lookTimers); later(ctx, () => miniHop(ctx, 10), 900, ctx.lookTimers); }
+    antWiggle(ctx, d - 300, 28, 190);
+    [300, 1000].forEach((t) => later(ctx, () => { for (let i = 0; i < 3; i++) spark(ctx, headTop(ctx), true); }, t, ctx.lookTimers));
+  }

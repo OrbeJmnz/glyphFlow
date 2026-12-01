@@ -200,7 +200,7 @@ describe('glyphflow/bots · reacciones al tacto', () => {
         act(ms);
       };
       for (let i = 0; i < 5; i++) poke(ctx, 100, 112);
-      expect(acts).toContain(2300); // angry()
+      expect(acts).toContain(3000); // angry() (exagerado: 3.0 s, antes 2.3 s)
       expect(ctx.pokes).toBe(0);
     });
 

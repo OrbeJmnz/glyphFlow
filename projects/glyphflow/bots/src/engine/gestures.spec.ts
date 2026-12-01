@@ -37,9 +37,9 @@ function bot(): { ctx: BotContext; acts: number[]; cues: GfBotCue[] } {
 
 /** Lo que cada gesto le avisa a la máquina de estados que va a durar (ms) a velocidad normal. */
 const DURACION: Record<string, number> = {
-  hop: 720, doubleHop: 1300, somersault: 1250, cartwheel: 1150, sideHop: 1200, turn: 1150, shakeNo: 1300,
-  nodYes: 1200, wink: 800, surprise: 1100, dance: 2400, dizzy: 2100, angry: 2300, sad: 3700, sick: 2800,
-  disgust: 2100, fear: 2400, bored: 2800, lookAround: 1400,
+  hop: 720, doubleHop: 1300, somersault: 1250, cartwheel: 1150, sideHop: 1200, turn: 1150, shakeNo: 2000,
+  nodYes: 2000, wink: 1500, surprise: 1800, dance: 3200, dizzy: 3000, angry: 3000, sad: 3700, sick: 3600,
+  disgust: 2800, fear: 3200, bored: 3800, lookAround: 1400, // exagerados: duran más (shakeNo 1.3 → 2.0 s, dance 2.4 → 3.2 s…)
 };
 /** Los que no se alargan con movimiento reducido (el guiño dura lo mismo). */
 const SIN_SLOW = new Set(['wink', 'lookAround']);
